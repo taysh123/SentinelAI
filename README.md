@@ -21,10 +21,9 @@ cp .env.example .env
 
 Edit `.env` and set at minimum:
 ```
-POSTGRES_PASSWORD=<your-password>
-REDIS_PASSWORD=<your-password>
-RABBITMQ_PASSWORD=<your-password>
-```
+POSTGRES_PASSWORD=SentinelPg_2026!
+REDIS_PASSWORD=SentinelRedis_2026!
+RABBITMQ_PASSWORD=SentinelRabbit_2026!
 
 JWT key generation (RS256):
 ```bash

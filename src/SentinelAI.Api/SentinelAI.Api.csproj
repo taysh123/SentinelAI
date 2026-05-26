@@ -23,6 +23,10 @@
     <!-- Validation -->
     <PackageReference Include="FluentValidation.AspNetCore" Version="11.3.0" />
 
+    <!-- Version conflict resolution: force Npgsql's EF Core deps over lower transitive versions -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Abstractions" Version="9.0.4" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational"   Version="9.0.4" />
+
     <!-- Added per phase:
     Phase 1B (Auth):
       <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.0.4" />
@@ -39,7 +43,15 @@
 
   <ItemGroup>
     <ProjectReference Include="..\SentinelAI.SharedKernel\SentinelAI.SharedKernel.csproj" />
-    <!-- Module references added per phase:
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Phase 1B: Auth module -->
+    <ProjectReference Include="..\SentinelAI.Modules\Auth\Auth.Infrastructure\Auth.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Remaining module references added per phase:
     <ProjectReference Include="..\SentinelAI.Modules\Auth\Auth.Application\Auth.Application.csproj" />
     <ProjectReference Include="..\SentinelAI.Modules\Agents\Agents.Application\Agents.Application.csproj" />
     <ProjectReference Include="..\SentinelAI.Modules\Ingestion\Ingestion.Application\Ingestion.Application.csproj" />

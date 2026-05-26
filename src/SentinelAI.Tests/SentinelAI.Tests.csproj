@@ -27,6 +27,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\SentinelAI.SharedKernel\SentinelAI.SharedKernel.csproj" />
+    <ProjectReference Include="..\SentinelAI.Modules\Auth\Auth.Application\Auth.Application.csproj" />
+    <ProjectReference Include="..\SentinelAI.Modules\Auth\Auth.Domain\Auth.Domain.csproj" />
   </ItemGroup>
 
   <ItemGroup>

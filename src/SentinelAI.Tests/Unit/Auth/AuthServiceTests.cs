@@ -1,0 +1,182 @@
+using Auth.Application.DTOs;
+using Auth.Application.Services;
+using Auth.Domain.Entities;
+using Microsoft.Extensions.Options;
+using NSubstitute;
+using NSubstitute.ExceptionExtensions;
+using SentinelAI.SharedKernel.Audit;
+
+namespace SentinelAI.Tests.Unit.Auth;
+
+public sealed class AuthServiceTests
+{
+    private readonly IUserRepository _users = Substitute.For<IUserRepository>();
+    private readonly IRefreshTokenRepository _refreshTokens = Substitute.For<IRefreshTokenRepository>();
+    private readonly ITokenService _tokenService = Substitute.For<ITokenService>();
+    private readonly IPasswordHasher _passwordHasher = Substitute.For<IPasswordHasher>();
+    private readonly IAuditLog _auditLog = Substitute.For<IAuditLog>();
+    private readonly AuthService _sut;
+
+    private static readonly IOptions<JwtRefreshOptions> DefaultRefreshOptions =
+        Options.Create(new JwtRefreshOptions { RefreshTokenExpiryDays = 7 });
+
+    public AuthServiceTests()
+    {
+        _sut = new AuthService(
+            _users, _refreshTokens, _tokenService, _passwordHasher, _auditLog,
+            DefaultRefreshOptions);
+    }
+
+    // ── Login ─────────────────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task LoginAsync_WithValidCredentials_ReturnsTokens()
+    {
+        var user = User.Create("analyst@test.com", "hash", "Test Analyst", "analyst");
+        _users.GetByEmailAsync("analyst@test.com").Returns(user);
+        _passwordHasher.Verify("secret", "hash").Returns(true);
+        _tokenService.GenerateAccessToken(user).Returns("access-token");
+        _tokenService.GenerateRefreshToken().Returns(("raw-refresh", "hashed-refresh"));
+        _tokenService.GetExpiry("access-token").Returns(DateTime.UtcNow.AddMinutes(15));
+
+        var result = await _sut.LoginAsync(
+            new LoginRequest("analyst@test.com", "secret"), null, null);
+
+        result.AccessToken.Should().Be("access-token");
+        result.RefreshToken.Should().Be("raw-refresh");
+        result.User.Email.Should().Be("analyst@test.com");
+        await _refreshTokens.Received(1).AddAsync(Arg.Any<RefreshToken>());
+    }
+
+    [Fact]
+    public async Task LoginAsync_WithUnknownEmail_ThrowsUnauthorized()
+    {
+        _users.GetByEmailAsync(Arg.Any<string>()).Returns((User?)null);
+
+        var act = () => _sut.LoginAsync(new LoginRequest("nobody@x.com", "pw"), null, null);
+
+        await act.Should().ThrowAsync<UnauthorizedAccessException>();
+    }
+
+    [Fact]
+    public async Task LoginAsync_WithWrongPassword_ThrowsUnauthorized()
+    {
+        var user = User.Create("a@b.com", "hash", null, "analyst");
+        _users.GetByEmailAsync("a@b.com").Returns(user);
+        _passwordHasher.Verify("wrong", "hash").Returns(false);
+
+        var act = () => _sut.LoginAsync(new LoginRequest("a@b.com", "wrong"), null, null);
+
+        await act.Should().ThrowAsync<UnauthorizedAccessException>();
+    }
+
+    [Fact]
+    public async Task LoginAsync_WithInactiveUser_ThrowsUnauthorized()
+    {
+        var user = User.Create("a@b.com", "hash", null, "analyst");
+        user.Deactivate();
+        _users.GetByEmailAsync("a@b.com").Returns(user);
+
+        var act = () => _sut.LoginAsync(new LoginRequest("a@b.com", "pw"), null, null);
+
+        await act.Should().ThrowAsync<UnauthorizedAccessException>();
+    }
+
+    // ── Refresh ───────────────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task RefreshAsync_WithValidToken_RotatesAndReturnsNewTokens()
+    {
+        var user = User.Create("u@x.com", "hash", null, "analyst");
+        var storedToken = RefreshToken.Create(
+            user.Id, "stored-hash", DateTime.UtcNow.AddDays(7));
+
+        _refreshTokens.GetByHashAsync(Arg.Any<string>()).Returns(storedToken);
+        _users.GetByIdAsync(user.Id).Returns(user);
+        _tokenService.GenerateAccessToken(user).Returns("new-access");
+        _tokenService.GenerateRefreshToken().Returns(("new-raw", "new-hash"));
+        _tokenService.GetExpiry("new-access").Returns(DateTime.UtcNow.AddMinutes(15));
+
+        // Use a fixed raw token whose SHA256 matches "stored-hash" — service hashes the input
+        // We just need the stored token to return from the mock
+        var result = await _sut.RefreshAsync("any-raw-token", null, null);
+
+        storedToken.Revoked.Should().BeTrue();
+        result.AccessToken.Should().Be("new-access");
+        result.RefreshToken.Should().Be("new-raw");
+        await _refreshTokens.Received(1).AddAsync(Arg.Any<RefreshToken>());
+    }
+
+    [Fact]
+    public async Task RefreshAsync_WithRevokedToken_ThrowsUnauthorized()
+    {
+        var token = RefreshToken.Create(Guid.NewGuid(), "hash", DateTime.UtcNow.AddDays(1));
+        token.Revoke();
+        _refreshTokens.GetByHashAsync(Arg.Any<string>()).Returns(token);
+
+        var act = () => _sut.RefreshAsync("raw", null, null);
+
+        await act.Should().ThrowAsync<UnauthorizedAccessException>();
+    }
+
+    [Fact]
+    public async Task RefreshAsync_WithExpiredToken_ThrowsUnauthorized()
+    {
+        var token = RefreshToken.Create(Guid.NewGuid(), "hash", DateTime.UtcNow.AddDays(-1));
+        _refreshTokens.GetByHashAsync(Arg.Any<string>()).Returns(token);
+
+        var act = () => _sut.RefreshAsync("raw", null, null);
+
+        await act.Should().ThrowAsync<UnauthorizedAccessException>();
+    }
+
+    [Fact]
+    public async Task RefreshAsync_WithNonExistentToken_ThrowsUnauthorized()
+    {
+        _refreshTokens.GetByHashAsync(Arg.Any<string>()).Returns((RefreshToken?)null);
+
+        var act = () => _sut.RefreshAsync("raw", null, null);
+
+        await act.Should().ThrowAsync<UnauthorizedAccessException>();
+    }
+
+    // ── Logout ────────────────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task LogoutAsync_WithValidToken_RevokesIt()
+    {
+        var userId = Guid.NewGuid();
+        var token = RefreshToken.Create(userId, "hash", DateTime.UtcNow.AddDays(1));
+        _refreshTokens.GetByHashAsync(Arg.Any<string>()).Returns(token);
+
+        await _sut.LogoutAsync(userId, "any-raw");
+
+        token.Revoked.Should().BeTrue();
+        await _refreshTokens.Received(1).SaveChangesAsync();
+    }
+
+    // ── GetCurrentUser ────────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task GetCurrentUserAsync_WithExistingUser_ReturnsDto()
+    {
+        var user = User.Create("me@x.com", "hash", "Me", "analyst");
+        _users.GetByIdAsync(user.Id).Returns(user);
+
+        var dto = await _sut.GetCurrentUserAsync(user.Id);
+
+        dto.Should().NotBeNull();
+        dto!.Email.Should().Be("me@x.com");
+        dto.Role.Should().Be("analyst");
+    }
+
+    [Fact]
+    public async Task GetCurrentUserAsync_WithUnknownId_ReturnsNull()
+    {
+        _users.GetByIdAsync(Arg.Any<Guid>()).Returns((User?)null);
+
+        var dto = await _sut.GetCurrentUserAsync(Guid.NewGuid());
+
+        dto.Should().BeNull();
+    }
+}

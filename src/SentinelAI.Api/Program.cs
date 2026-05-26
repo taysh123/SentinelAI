@@ -1,4 +1,8 @@
+using Auth.Infrastructure;
+using Microsoft.AspNetCore.RateLimiting;
 using Serilog;
+using SentinelAI.SharedKernel.Audit;
+using SentinelAI.SharedKernel.Security;
 
 Log.Logger = new LoggerConfiguration()
     .WriteTo.Console()
@@ -31,55 +35,61 @@ try
         });
     });
 
-    // ── SignalR ───────────────────────────────────────────────────────────────
-    var signalRBuilder = builder.Services.AddSignalR();
-    // Phase 4: enable Redis backplane for horizontal scaling
-    // var redisConn = builder.Configuration.GetConnectionString("Redis");
-    // if (!string.IsNullOrEmpty(redisConn))
-    //     signalRBuilder.AddStackExchangeRedis(redisConn);
+    // ── Rate limiting (must be registered before AddAuthModule) ──────────────
+    builder.Services.AddRateLimiter(opt =>
+        opt.AddSlidingWindowLimiter("auth", limiter =>
+        {
+            limiter.Window            = TimeSpan.FromMinutes(1);
+            limiter.SegmentsPerWindow = 6;
+            limiter.PermitLimit       = 10;
+            limiter.QueueLimit        = 0;
+        }));
 
-    // ── Auth ──────────────────────────────────────────────────────────────────
-    builder.Services
-        .AddAuthentication()
-        .AddJwtBearer();          // configured via appsettings JwtBearer section
+    // ── Audit log (no-op until persistence module is ready) ──────────────────
+    builder.Services.AddSingleton<IAuditLog, NoOpAuditLog>();
 
+    // ── Auth module (Phase 1B) ────────────────────────────────────────────────
+    builder.Services.AddAuthModule(builder.Configuration);
+
+    // ── Authorization policies ────────────────────────────────────────────────
     builder.Services.AddAuthorizationBuilder()
-        .AddPolicy(SentinelAI.SharedKernel.Security.PolicyNames.RequireAdmin,
-            p => p.RequireRole(SentinelAI.SharedKernel.Security.RoleNames.Admin))
-        .AddPolicy(SentinelAI.SharedKernel.Security.PolicyNames.RequireAnalyst,
-            p => p.RequireRole(
-                SentinelAI.SharedKernel.Security.RoleNames.Admin,
-                SentinelAI.SharedKernel.Security.RoleNames.Analyst))
-        .AddPolicy(SentinelAI.SharedKernel.Security.PolicyNames.RequireViewer,
-            p => p.RequireRole(
-                SentinelAI.SharedKernel.Security.RoleNames.Admin,
-                SentinelAI.SharedKernel.Security.RoleNames.Analyst,
-                SentinelAI.SharedKernel.Security.RoleNames.Viewer))
-        .AddPolicy(SentinelAI.SharedKernel.Security.PolicyNames.RequireAgent,
-            p => p.RequireRole(SentinelAI.SharedKernel.Security.RoleNames.Agent));
+        .AddPolicy(PolicyNames.RequireAdmin,
+            p => p.RequireRole(RoleNames.Admin))
+        .AddPolicy(PolicyNames.RequireAnalyst,
+            p => p.RequireRole(RoleNames.Admin, RoleNames.Analyst))
+        .AddPolicy(PolicyNames.RequireViewer,
+            p => p.RequireRole(RoleNames.Admin, RoleNames.Analyst, RoleNames.Viewer))
+        .AddPolicy(PolicyNames.RequireAgent,
+            p => p.RequireRole(RoleNames.Agent));
+
+    // ── SignalR ───────────────────────────────────────────────────────────────
+    builder.Services.AddSignalR();
+    // Phase 4: .AddStackExchangeRedis(redisConn)
 
     // ── Module registrations (uncomment per phase) ────────────────────────────
-    // Phase 1B:  builder.Services.AddAuthModule();
-    // Phase 2:   builder.Services.AddAgentsModule();
-    //            builder.Services.AddIngestionModule();
-    // Phase 3:   builder.Services.AddDetectionModule();
-    //            builder.Services.AddThreatScoringModule();
-    // Phase 4:   builder.Services.AddAlertsModule();
-    // Phase 5:   builder.Services.AddIncidentsModule();
-    //            builder.Services.AddAiAnalysisModule();
+    // Phase 2:  builder.Services.AddAgentsModule(builder.Configuration);
+    //           builder.Services.AddIngestionModule(builder.Configuration);
+    // Phase 3:  builder.Services.AddDetectionModule(builder.Configuration);
+    //           builder.Services.AddThreatScoringModule(builder.Configuration);
+    // Phase 4:  builder.Services.AddAlertsModule(builder.Configuration);
+    // Phase 5:  builder.Services.AddIncidentsModule(builder.Configuration);
+    //           builder.Services.AddAiAnalysisModule(builder.Configuration);
 
     // ── OpenAPI ───────────────────────────────────────────────────────────────
     builder.Services.AddOpenApi();
     builder.Services.AddControllers();
 
-    // ── Health checks (expand per phase) ─────────────────────────────────────
+    // ── Health checks ─────────────────────────────────────────────────────────
     builder.Services.AddHealthChecks();
-    // Phase 2+: .AddNpgSql(pgConn).AddRedis(redisConn).AddRabbitMQ(...)
+    // Phase 2+: .AddNpgSql(...).AddRedis(...).AddRabbitMQ(...)
 
     var app = builder.Build();
 
     app.UseSerilogRequestLogging();
     app.UseCors("Frontend");
+
+    // Rate limiting must run before auth (see security-architecture.md)
+    app.UseRateLimiter();
 
     if (app.Environment.IsDevelopment())
         app.MapOpenApi();
@@ -90,7 +100,7 @@ try
     app.MapControllers();
     app.MapHealthChecks("/health");
 
-    // Phase 4: map SignalR hubs
+    // Phase 4: SignalR hubs
     // app.MapHub<AlertHub>("/hubs/alerts");
     // app.MapHub<AgentCommandHub>("/hubs/agents");
 
@@ -107,3 +117,12 @@ finally
 }
 
 return 0;
+
+// ── Internal helpers ──────────────────────────────────────────────────────────
+
+/// <summary>No-op audit log — replaced with real implementation when Postgres is configured.</summary>
+file sealed class NoOpAuditLog : IAuditLog
+{
+    public Task WriteAsync(AuditEntry entry, CancellationToken cancellationToken = default)
+        => Task.CompletedTask;
+}
