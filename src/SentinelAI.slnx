@@ -1,0 +1,46 @@
+<Solution>
+  <Folder Name="/SentinelAI.Modules/" />
+  <Folder Name="/SentinelAI.Modules/Agents/">
+    <Project Path="SentinelAI.Modules/Agents/Agents.Application/Agents.Application.csproj" />
+    <Project Path="SentinelAI.Modules/Agents/Agents.Domain/Agents.Domain.csproj" />
+    <Project Path="SentinelAI.Modules/Agents/Agents.Infrastructure/Agents.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/SentinelAI.Modules/AiAnalysis/">
+    <Project Path="SentinelAI.Modules/AiAnalysis/AiAnalysis.Application/AiAnalysis.Application.csproj" />
+    <Project Path="SentinelAI.Modules/AiAnalysis/AiAnalysis.Domain/AiAnalysis.Domain.csproj" />
+    <Project Path="SentinelAI.Modules/AiAnalysis/AiAnalysis.Infrastructure/AiAnalysis.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/SentinelAI.Modules/Alerts/">
+    <Project Path="SentinelAI.Modules/Alerts/Alerts.Application/Alerts.Application.csproj" />
+    <Project Path="SentinelAI.Modules/Alerts/Alerts.Domain/Alerts.Domain.csproj" />
+    <Project Path="SentinelAI.Modules/Alerts/Alerts.Infrastructure/Alerts.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/SentinelAI.Modules/Auth/">
+    <Project Path="SentinelAI.Modules/Auth/Auth.Application/Auth.Application.csproj" />
+    <Project Path="SentinelAI.Modules/Auth/Auth.Domain/Auth.Domain.csproj" />
+    <Project Path="SentinelAI.Modules/Auth/Auth.Infrastructure/Auth.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/SentinelAI.Modules/Detection/">
+    <Project Path="SentinelAI.Modules/Detection/Detection.Application/Detection.Application.csproj" />
+    <Project Path="SentinelAI.Modules/Detection/Detection.Domain/Detection.Domain.csproj" />
+    <Project Path="SentinelAI.Modules/Detection/Detection.Infrastructure/Detection.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/SentinelAI.Modules/Incidents/">
+    <Project Path="SentinelAI.Modules/Incidents/Incidents.Application/Incidents.Application.csproj" />
+    <Project Path="SentinelAI.Modules/Incidents/Incidents.Domain/Incidents.Domain.csproj" />
+    <Project Path="SentinelAI.Modules/Incidents/Incidents.Infrastructure/Incidents.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/SentinelAI.Modules/Ingestion/">
+    <Project Path="SentinelAI.Modules/Ingestion/Ingestion.Application/Ingestion.Application.csproj" />
+    <Project Path="SentinelAI.Modules/Ingestion/Ingestion.Domain/Ingestion.Domain.csproj" />
+    <Project Path="SentinelAI.Modules/Ingestion/Ingestion.Infrastructure/Ingestion.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/SentinelAI.Modules/ThreatScoring/">
+    <Project Path="SentinelAI.Modules/ThreatScoring/ThreatScoring.Application/ThreatScoring.Application.csproj" />
+    <Project Path="SentinelAI.Modules/ThreatScoring/ThreatScoring.Domain/ThreatScoring.Domain.csproj" />
+    <Project Path="SentinelAI.Modules/ThreatScoring/ThreatScoring.Infrastructure/ThreatScoring.Infrastructure.csproj" />
+  </Folder>
+  <Project Path="SentinelAI.Api/SentinelAI.Api.csproj" />
+  <Project Path="SentinelAI.SharedKernel/SentinelAI.SharedKernel.csproj" />
+  <Project Path="SentinelAI.Tests/SentinelAI.Tests.csproj" />
+</Solution>

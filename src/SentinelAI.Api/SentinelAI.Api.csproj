@@ -1,0 +1,54 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>SentinelAI.Api</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Framework -->
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi"                  Version="10.0.8" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.8" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.StackExchangeRedis" Version="10.0.8" />
+
+    <!-- Cache -->
+    <PackageReference Include="StackExchange.Redis" Version="2.8.16" />
+
+    <!-- Logging -->
+    <PackageReference Include="Serilog.AspNetCore"   Version="8.0.3" />
+    <PackageReference Include="Serilog.Sinks.Console" Version="6.0.0" />
+
+    <!-- Validation -->
+    <PackageReference Include="FluentValidation.AspNetCore" Version="11.3.0" />
+
+    <!-- Added per phase:
+    Phase 1B (Auth):
+      <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.0.4" />
+      <PackageReference Include="Microsoft.EntityFrameworkCore.Design"  Version="9.0.4" />
+    Phase 2 (Ingestion):
+      <PackageReference Include="MassTransit.AspNetCore" Version="8.3.6" />
+      <PackageReference Include="MassTransit.RabbitMQ"   Version="8.3.6" />
+    Phase 2+ (Health Checks):
+      <PackageReference Include="AspNetCore.HealthChecks.NpgSql"   Version="9.0.0" />
+      <PackageReference Include="AspNetCore.HealthChecks.Redis"    Version="9.0.0" />
+      <PackageReference Include="AspNetCore.HealthChecks.RabbitMQ" Version="9.0.0" />
+    -->
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SentinelAI.SharedKernel\SentinelAI.SharedKernel.csproj" />
+    <!-- Module references added per phase:
+    <ProjectReference Include="..\SentinelAI.Modules\Auth\Auth.Application\Auth.Application.csproj" />
+    <ProjectReference Include="..\SentinelAI.Modules\Agents\Agents.Application\Agents.Application.csproj" />
+    <ProjectReference Include="..\SentinelAI.Modules\Ingestion\Ingestion.Application\Ingestion.Application.csproj" />
+    <ProjectReference Include="..\SentinelAI.Modules\Detection\Detection.Application\Detection.Application.csproj" />
+    <ProjectReference Include="..\SentinelAI.Modules\Alerts\Alerts.Application\Alerts.Application.csproj" />
+    <ProjectReference Include="..\SentinelAI.Modules\Incidents\Incidents.Application\Incidents.Application.csproj" />
+    <ProjectReference Include="..\SentinelAI.Modules\ThreatScoring\ThreatScoring.Application\ThreatScoring.Application.csproj" />
+    <ProjectReference Include="..\SentinelAI.Modules\AiAnalysis\AiAnalysis.Application\AiAnalysis.Application.csproj" />
+    -->
+  </ItemGroup>
+
+</Project>
