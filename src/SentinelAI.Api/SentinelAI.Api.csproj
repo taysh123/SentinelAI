@@ -27,14 +27,10 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Abstractions" Version="9.0.4" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational"   Version="9.0.4" />
 
-    <!-- Added per phase:
-    Phase 1B (Auth):
-      <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.0.4" />
-      <PackageReference Include="Microsoft.EntityFrameworkCore.Design"  Version="9.0.4" />
-    Phase 2 (Ingestion):
-      <PackageReference Include="MassTransit.AspNetCore" Version="8.3.6" />
-      <PackageReference Include="MassTransit.RabbitMQ"   Version="8.3.6" />
-    Phase 2+ (Health Checks):
+    <!-- Phase 2 (Ingestion): -->
+    <PackageReference Include="MassTransit"        Version="8.3.6" />
+    <PackageReference Include="MassTransit.RabbitMQ" Version="8.3.6" />
+    <!-- Phase 2+ (Health Checks):
       <PackageReference Include="AspNetCore.HealthChecks.NpgSql"   Version="9.0.0" />
       <PackageReference Include="AspNetCore.HealthChecks.Redis"    Version="9.0.0" />
       <PackageReference Include="AspNetCore.HealthChecks.RabbitMQ" Version="9.0.0" />
@@ -48,6 +44,9 @@
   <ItemGroup>
     <!-- Phase 1B: Auth module -->
     <ProjectReference Include="..\SentinelAI.Modules\Auth\Auth.Infrastructure\Auth.Infrastructure.csproj" />
+    <!-- Phase 2: Agents + Ingestion modules -->
+    <ProjectReference Include="..\SentinelAI.Modules\Agents\Agents.Infrastructure\Agents.Infrastructure.csproj" />
+    <ProjectReference Include="..\SentinelAI.Modules\Ingestion\Ingestion.Infrastructure\Ingestion.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>

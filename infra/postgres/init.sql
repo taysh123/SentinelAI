@@ -273,3 +273,17 @@ VALUES (
     'Platform Administrator',
     'admin'
 );
+
+-- ============================================================
+-- DEVELOPMENT TEST AGENT
+-- HMAC secret: dev-agent-hmac-secret-change-in-production
+-- ============================================================
+
+INSERT INTO agents (id, host_id, hostname, secret_hash, status)
+VALUES (
+    'deadbeef-dead-beef-dead-beefdeadbeef',
+    'dev-agent-host-01',
+    'dev-workstation',
+    'dev-agent-hmac-secret-change-in-production',
+    'healthy'
+);

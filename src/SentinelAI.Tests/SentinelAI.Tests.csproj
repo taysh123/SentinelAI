@@ -26,9 +26,18 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.8" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.0.4" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\SentinelAI.SharedKernel\SentinelAI.SharedKernel.csproj" />
     <ProjectReference Include="..\SentinelAI.Modules\Auth\Auth.Application\Auth.Application.csproj" />
     <ProjectReference Include="..\SentinelAI.Modules\Auth\Auth.Domain\Auth.Domain.csproj" />
+    <ProjectReference Include="..\SentinelAI.Modules\Ingestion\Ingestion.Domain\Ingestion.Domain.csproj" />
+    <ProjectReference Include="..\SentinelAI.Modules\Ingestion\Ingestion.Application\Ingestion.Application.csproj" />
+    <ProjectReference Include="..\SentinelAI.Modules\Ingestion\Ingestion.Infrastructure\Ingestion.Infrastructure.csproj" />
+    <ProjectReference Include="..\SentinelAI.Modules\Agents\Agents.Infrastructure\Agents.Infrastructure.csproj" />
+    <ProjectReference Include="..\SentinelAI.Api\SentinelAI.Api.csproj" />
   </ItemGroup>
 
   <ItemGroup>

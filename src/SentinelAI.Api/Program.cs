@@ -1,6 +1,10 @@
+using Agents.Infrastructure;
 using Auth.Infrastructure;
+using Ingestion.Infrastructure;
+using MassTransit;
 using Microsoft.AspNetCore.RateLimiting;
 using Serilog;
+using SentinelAI.Api.Filters;
 using SentinelAI.SharedKernel.Audit;
 using SentinelAI.SharedKernel.Security;
 
@@ -50,6 +54,46 @@ try
 
     // ── Auth module (Phase 1B) ────────────────────────────────────────────────
     builder.Services.AddAuthModule(builder.Configuration);
+
+    // ── Agents module (Phase 2) ───────────────────────────────────────────────
+    builder.Services.AddAgentsModule(builder.Configuration);
+
+    // ── Ingestion module (Phase 2) ────────────────────────────────────────────
+    builder.Services.AddIngestionModule(builder.Configuration);
+
+    // ── MassTransit / RabbitMQ (Phase 2) ─────────────────────────────────────
+    builder.Services.AddMassTransit(x =>
+    {
+        x.AddIngestionConsumers();
+
+        x.UsingRabbitMq((ctx, cfg) =>
+        {
+            var rawUri = builder.Configuration.GetConnectionString("RabbitMq")
+                         ?? "amqp://sentinel:dev_only_password@localhost:5672";
+            var uri    = new Uri(rawUri);
+            var parts  = uri.UserInfo.Split(':', 2);
+            var user   = parts.Length > 0 ? Uri.UnescapeDataString(parts[0]) : "guest";
+            var pass   = parts.Length > 1 ? Uri.UnescapeDataString(parts[1]) : "guest";
+
+            cfg.Host(uri.Host, (ushort)(uri.Port > 0 ? uri.Port : 5672), "/", h =>
+            {
+                h.Username(user);
+                h.Password(pass);
+            });
+
+            cfg.ReceiveEndpoint("events.normalize", ep =>
+            {
+                ep.ConfigureConsumer<Ingestion.Infrastructure.Consumers.NormalizationConsumer>(ctx);
+                ep.UseMessageRetry(r => r.Intervals(
+                    TimeSpan.FromMilliseconds(500),
+                    TimeSpan.FromSeconds(1),
+                    TimeSpan.FromSeconds(2)));
+            });
+        });
+    });
+
+    // ── HMAC filter (Phase 2) — registered so ServiceFilter can resolve it ────
+    builder.Services.AddScoped<AgentHmacFilter>();
 
     // ── Authorization policies ────────────────────────────────────────────────
     builder.Services.AddAuthorizationBuilder()
