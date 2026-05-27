@@ -5,6 +5,15 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="MassTransit"                              Version="8.3.6" />
+    <PackageReference Include="MassTransit.RabbitMQ"                    Version="8.3.6" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL"   Version="9.0.4" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design"    Version="9.0.4" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\Alerts.Application\Alerts.Application.csproj" />
     <ProjectReference Include="..\Alerts.Domain\Alerts.Domain.csproj" />
     <ProjectReference Include="..\..\..\SentinelAI.SharedKernel\SentinelAI.SharedKernel.csproj" />

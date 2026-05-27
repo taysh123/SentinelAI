@@ -4,7 +4,7 @@ namespace Alerts.Application;
 
 public static class ServiceExtensions
 {
-    public static IServiceCollection AddAlertsModule(this IServiceCollection services)
+    public static IServiceCollection AddAlertsApplicationServices(this IServiceCollection services)
     {
         return services;
     }

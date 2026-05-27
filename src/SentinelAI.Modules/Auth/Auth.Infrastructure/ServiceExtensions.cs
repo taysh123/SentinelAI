@@ -63,6 +63,7 @@ public static class ServiceExtensions
                         ClockSkew                = TimeSpan.Zero,
                         RoleClaimType            = System.Security.Claims.ClaimTypes.Role,
                     };
+                    options.Events = BuildSignalREvents();
                 }
                 else
                 {
@@ -79,9 +80,24 @@ public static class ServiceExtensions
                             return handler.ReadToken(token);
                         },
                     };
+                    options.Events = BuildSignalREvents();
                 }
             });
 
         return services;
     }
+
+    private static Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerEvents BuildSignalREvents() =>
+        new()
+        {
+            OnMessageReceived = context =>
+            {
+                var token = context.Request.Query["access_token"].ToString();
+                var path  = context.HttpContext.Request.Path;
+                if (!string.IsNullOrEmpty(token) &&
+                    path.StartsWithSegments("/hubs", StringComparison.OrdinalIgnoreCase))
+                    context.Token = token;
+                return Task.CompletedTask;
+            }
+        };
 }

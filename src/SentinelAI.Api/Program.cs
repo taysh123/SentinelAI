@@ -1,8 +1,11 @@
 using Agents.Infrastructure;
+using Alerts.Infrastructure;
+using Alerts.Infrastructure.Hubs;
 using Auth.Infrastructure;
 using Detection.Infrastructure;
 using Ingestion.Infrastructure;
 using MassTransit;
+using StackExchange.Redis;
 using ThreatScoring.Infrastructure;
 using Microsoft.AspNetCore.RateLimiting;
 using Serilog;
@@ -69,12 +72,16 @@ try
     // ── ThreatScoring module (Phase 3) ────────────────────────────────────────
     builder.Services.AddThreatScoringModule(builder.Configuration);
 
+    // ── Alerts module (Phase 4) ───────────────────────────────────────────────
+    builder.Services.AddAlertsModule(builder.Configuration);
+
     // ── MassTransit / RabbitMQ ────────────────────────────────────────────────
     builder.Services.AddMassTransit(x =>
     {
         x.AddIngestionConsumers();
         x.AddDetectionConsumers();
         x.AddThreatScoringConsumers();
+        x.AddAlertsConsumers();
 
         x.UsingRabbitMq((ctx, cfg) =>
         {
@@ -117,6 +124,15 @@ try
                     TimeSpan.FromSeconds(1),
                     TimeSpan.FromSeconds(2)));
             });
+
+            cfg.ReceiveEndpoint("alerts.stream", ep =>
+            {
+                ep.ConfigureConsumer<Alerts.Infrastructure.Consumers.AlertStreamConsumer>(ctx);
+                ep.UseMessageRetry(r => r.Intervals(
+                    TimeSpan.FromMilliseconds(500),
+                    TimeSpan.FromSeconds(1),
+                    TimeSpan.FromSeconds(2)));
+            });
         });
     });
 
@@ -135,8 +151,10 @@ try
             p => p.RequireRole(RoleNames.Agent));
 
     // ── SignalR ───────────────────────────────────────────────────────────────
-    builder.Services.AddSignalR();
-    // Phase 4: .AddStackExchangeRedis(redisConn)
+    var redisConn = builder.Configuration.GetConnectionString("Redis") ?? "localhost:6379";
+    builder.Services.AddSignalR()
+        .AddStackExchangeRedis(redisConn, opts =>
+            opts.Configuration.ChannelPrefix = RedisChannel.Literal("sentinelai"));
 
     // ── OpenAPI ───────────────────────────────────────────────────────────────
     builder.Services.AddOpenApi();
@@ -163,9 +181,8 @@ try
     app.MapControllers();
     app.MapHealthChecks("/health");
 
-    // Phase 4: SignalR hubs
-    // app.MapHub<AlertHub>("/hubs/alerts");
-    // app.MapHub<AgentCommandHub>("/hubs/agents");
+    app.MapHub<AlertHub>("/hubs/alerts");
+    // Phase 5+: app.MapHub<AgentCommandHub>("/hubs/agents");
 
     app.Run();
 }

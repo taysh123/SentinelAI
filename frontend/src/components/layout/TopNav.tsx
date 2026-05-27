@@ -1,8 +1,19 @@
 "use client";
 
 import { Bell, Search, User } from "lucide-react";
+import { useAlertStore } from "@/lib/stores/alertStore";
+import { useAuthStore } from "@/lib/stores/authStore";
+import { severityLevel } from "@/lib/severity";
+import { cn } from "@/lib/utils";
 
 export function TopNav() {
+  const liveAlerts  = useAlertStore((s) => s.liveAlerts);
+  const user        = useAuthStore((s) => s.user);
+
+  const unreadCritical = liveAlerts.filter(
+    (a) => a.status === "new" && severityLevel(a.severity) === "critical",
+  ).length;
+
   return (
     <header className="flex h-14 items-center justify-between border-b border-border bg-surface px-6 shrink-0">
       {/* Search */}
@@ -27,8 +38,16 @@ export function TopNav() {
           aria-label="Notifications"
         >
           <Bell className="w-4 h-4" />
-          {/* Unread indicator — connected in Phase 4 */}
-          <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-severity-critical" />
+          {unreadCritical > 0 && (
+            <span
+              className={cn(
+                "absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full",
+                "bg-severity-critical text-[9px] font-bold text-white",
+              )}
+            >
+              {unreadCritical > 9 ? "9+" : unreadCritical}
+            </span>
+          )}
         </button>
 
         {/* Avatar */}
@@ -40,6 +59,11 @@ export function TopNav() {
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-cyan-DEFAULT/20 text-cyan-DEFAULT">
             <User className="w-4 h-4" />
           </span>
+          {user && (
+            <span className="hidden lg:block text-xs text-muted-foreground max-w-24 truncate">
+              {user.fullName || user.email}
+            </span>
+          )}
         </button>
       </div>
     </header>
