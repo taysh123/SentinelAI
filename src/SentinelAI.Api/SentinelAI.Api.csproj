@@ -47,6 +47,9 @@
     <!-- Phase 2: Agents + Ingestion modules -->
     <ProjectReference Include="..\SentinelAI.Modules\Agents\Agents.Infrastructure\Agents.Infrastructure.csproj" />
     <ProjectReference Include="..\SentinelAI.Modules\Ingestion\Ingestion.Infrastructure\Ingestion.Infrastructure.csproj" />
+    <!-- Phase 3: Detection + ThreatScoring modules -->
+    <ProjectReference Include="..\SentinelAI.Modules\Detection\Detection.Infrastructure\Detection.Infrastructure.csproj" />
+    <ProjectReference Include="..\SentinelAI.Modules\ThreatScoring\ThreatScoring.Infrastructure\ThreatScoring.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,7 +1,9 @@
 using Agents.Infrastructure;
 using Auth.Infrastructure;
+using Detection.Infrastructure;
 using Ingestion.Infrastructure;
 using MassTransit;
+using ThreatScoring.Infrastructure;
 using Microsoft.AspNetCore.RateLimiting;
 using Serilog;
 using SentinelAI.Api.Filters;
@@ -61,10 +63,18 @@ try
     // ── Ingestion module (Phase 2) ────────────────────────────────────────────
     builder.Services.AddIngestionModule(builder.Configuration);
 
-    // ── MassTransit / RabbitMQ (Phase 2) ─────────────────────────────────────
+    // ── Detection module (Phase 3) ────────────────────────────────────────────
+    builder.Services.AddDetectionModule(builder.Configuration);
+
+    // ── ThreatScoring module (Phase 3) ────────────────────────────────────────
+    builder.Services.AddThreatScoringModule(builder.Configuration);
+
+    // ── MassTransit / RabbitMQ ────────────────────────────────────────────────
     builder.Services.AddMassTransit(x =>
     {
         x.AddIngestionConsumers();
+        x.AddDetectionConsumers();
+        x.AddThreatScoringConsumers();
 
         x.UsingRabbitMq((ctx, cfg) =>
         {
@@ -84,6 +94,24 @@ try
             cfg.ReceiveEndpoint("events.normalize", ep =>
             {
                 ep.ConfigureConsumer<Ingestion.Infrastructure.Consumers.NormalizationConsumer>(ctx);
+                ep.UseMessageRetry(r => r.Intervals(
+                    TimeSpan.FromMilliseconds(500),
+                    TimeSpan.FromSeconds(1),
+                    TimeSpan.FromSeconds(2)));
+            });
+
+            cfg.ReceiveEndpoint("events.detect", ep =>
+            {
+                ep.ConfigureConsumer<Detection.Infrastructure.Consumers.DetectionConsumer>(ctx);
+                ep.UseMessageRetry(r => r.Intervals(
+                    TimeSpan.FromMilliseconds(500),
+                    TimeSpan.FromSeconds(1),
+                    TimeSpan.FromSeconds(2)));
+            });
+
+            cfg.ReceiveEndpoint("alerts.score", ep =>
+            {
+                ep.ConfigureConsumer<ThreatScoring.Infrastructure.Consumers.ThreatScoringConsumer>(ctx);
                 ep.UseMessageRetry(r => r.Intervals(
                     TimeSpan.FromMilliseconds(500),
                     TimeSpan.FromSeconds(1),
@@ -109,15 +137,6 @@ try
     // ── SignalR ───────────────────────────────────────────────────────────────
     builder.Services.AddSignalR();
     // Phase 4: .AddStackExchangeRedis(redisConn)
-
-    // ── Module registrations (uncomment per phase) ────────────────────────────
-    // Phase 2:  builder.Services.AddAgentsModule(builder.Configuration);
-    //           builder.Services.AddIngestionModule(builder.Configuration);
-    // Phase 3:  builder.Services.AddDetectionModule(builder.Configuration);
-    //           builder.Services.AddThreatScoringModule(builder.Configuration);
-    // Phase 4:  builder.Services.AddAlertsModule(builder.Configuration);
-    // Phase 5:  builder.Services.AddIncidentsModule(builder.Configuration);
-    //           builder.Services.AddAiAnalysisModule(builder.Configuration);
 
     // ── OpenAPI ───────────────────────────────────────────────────────────────
     builder.Services.AddOpenApi();

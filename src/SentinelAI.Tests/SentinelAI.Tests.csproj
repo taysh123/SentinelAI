@@ -37,6 +37,10 @@
     <ProjectReference Include="..\SentinelAI.Modules\Ingestion\Ingestion.Application\Ingestion.Application.csproj" />
     <ProjectReference Include="..\SentinelAI.Modules\Ingestion\Ingestion.Infrastructure\Ingestion.Infrastructure.csproj" />
     <ProjectReference Include="..\SentinelAI.Modules\Agents\Agents.Infrastructure\Agents.Infrastructure.csproj" />
+    <ProjectReference Include="..\SentinelAI.Modules\Detection\Detection.Domain\Detection.Domain.csproj" />
+    <ProjectReference Include="..\SentinelAI.Modules\Detection\Detection.Application\Detection.Application.csproj" />
+    <ProjectReference Include="..\SentinelAI.Modules\ThreatScoring\ThreatScoring.Domain\ThreatScoring.Domain.csproj" />
+    <ProjectReference Include="..\SentinelAI.Modules\ThreatScoring\ThreatScoring.Application\ThreatScoring.Application.csproj" />
     <ProjectReference Include="..\SentinelAI.Api\SentinelAI.Api.csproj" />
   </ItemGroup>
 

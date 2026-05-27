@@ -287,3 +287,44 @@ VALUES (
     'dev-agent-hmac-secret-change-in-production',
     'healthy'
 );
+
+-- ============================================================
+-- PHASE 3 DETECTION RULES (fixed UUIDs — used by built-in detectors)
+-- ============================================================
+
+INSERT INTO detection_rules
+    (id, name, description, rule_logic, mitre_techniques, severity, category, tier, status, false_positive_rate)
+VALUES
+    (
+        '10000000-0000-0000-0000-000000000001',
+        'Brute Force Login',
+        'Detects repeated authentication failures from the same source IP within a 60-second window.',
+        '{"window_seconds":60,"threshold":5,"group_by":"source_ip"}'::jsonb,
+        ARRAY['T1110.001'],
+        70, 'credential_access', 2, 'active', 0.05
+    ),
+    (
+        '10000000-0000-0000-0000-000000000002',
+        'Suspicious PowerShell',
+        'Detects PowerShell commands containing obfuscation or download cradle patterns.',
+        '{"patterns":["EncodedCommand","IEX","Invoke-Expression","DownloadString","DownloadFile","ExecutionPolicy Bypass","FromBase64String","Net.WebClient"]}'::jsonb,
+        ARRAY['T1059.001'],
+        75, 'execution', 1, 'active', 0.10
+    ),
+    (
+        '10000000-0000-0000-0000-000000000003',
+        'Port Scan Detection',
+        'Detects a single source IP probing more than 20 distinct destination ports within 60 seconds.',
+        '{"window_seconds":60,"threshold":20,"group_by":"source_ip"}'::jsonb,
+        ARRAY['T1046'],
+        65, 'discovery', 2, 'active', 0.08
+    ),
+    (
+        '10000000-0000-0000-0000-000000000004',
+        'Privilege Escalation',
+        'Detects privilege escalation events reported by the agent.',
+        '{}'::jsonb,
+        ARRAY['T1548'],
+        80, 'privilege_escalation', 1, 'active', 0.05
+    )
+ON CONFLICT (id) DO NOTHING;

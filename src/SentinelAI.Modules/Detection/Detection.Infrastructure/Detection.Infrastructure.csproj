@@ -5,6 +5,16 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="MassTransit"                              Version="8.3.6" />
+    <PackageReference Include="MassTransit.RabbitMQ"                    Version="8.3.6" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL"   Version="9.0.4" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design"    Version="9.0.4">
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="StackExchange.Redis"                     Version="2.8.16" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.0" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\Detection.Application\Detection.Application.csproj" />
     <ProjectReference Include="..\Detection.Domain\Detection.Domain.csproj" />
     <ProjectReference Include="..\..\..\SentinelAI.SharedKernel\SentinelAI.SharedKernel.csproj" />
