@@ -38,8 +38,8 @@ public sealed class AlertStreamConsumer(
 
         await Task.WhenAll(tasks);
 
-        logger.LogDebug(
-            "Alert {AlertId} streamed to severity groups (severity={Severity})",
-            msg.AlertId, severity);
+        logger.LogInformation(
+            "Alert {AlertId} broadcast via SignalR (severity={Severity}, groups={GroupCount})",
+            msg.AlertId, severity, tasks.Count);
     }
 }

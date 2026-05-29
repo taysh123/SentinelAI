@@ -7,9 +7,10 @@ using Ingestion.Infrastructure;
 using MassTransit;
 using StackExchange.Redis;
 using ThreatScoring.Infrastructure;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.RateLimiting;
 using Serilog;
-using SentinelAI.Api.Filters;
+using SentinelAI.Api.Authentication;
 using SentinelAI.SharedKernel.Audit;
 using SentinelAI.SharedKernel.Security;
 
@@ -59,6 +60,13 @@ try
 
     // ── Auth module (Phase 1B) ────────────────────────────────────────────────
     builder.Services.AddAuthModule(builder.Configuration);
+
+    // ── Agent HMAC authentication scheme ─────────────────────────────────────
+    // Runs at UseAuthentication() phase — before UseAuthorization().
+    // In Development: accepts the plain-text secret seeded in init.sql.
+    builder.Services.AddAuthentication()
+        .AddScheme<AuthenticationSchemeOptions, AgentHmacAuthenticationHandler>(
+            AgentHmacAuthenticationHandler.SchemeName, _ => { });
 
     // ── Agents module (Phase 2) ───────────────────────────────────────────────
     builder.Services.AddAgentsModule(builder.Configuration);
@@ -136,9 +144,6 @@ try
         });
     });
 
-    // ── HMAC filter (Phase 2) — registered so ServiceFilter can resolve it ────
-    builder.Services.AddScoped<AgentHmacFilter>();
-
     // ── Authorization policies ────────────────────────────────────────────────
     builder.Services.AddAuthorizationBuilder()
         .AddPolicy(PolicyNames.RequireAdmin,
@@ -175,6 +180,7 @@ try
     if (app.Environment.IsDevelopment())
         app.MapOpenApi();
 
+    app.UseRouting();
     app.UseAuthentication();
     app.UseAuthorization();
 

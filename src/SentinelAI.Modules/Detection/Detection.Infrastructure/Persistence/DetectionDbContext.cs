@@ -38,7 +38,7 @@ public sealed class DetectionDbContext(DbContextOptions<DetectionDbContext> opti
             e.Property(a => a.MitreTechniques).HasColumnName("mitre_techniques").HasColumnType("text[]");
             e.Property(a => a.Status).HasColumnName("status").HasMaxLength(30);
             e.Property(a => a.Fingerprint).HasColumnName("fingerprint");
-            e.Property(a => a.SourceIp).HasColumnName("source_ip").HasColumnType("text");
+            e.Property(a => a.SourceIp).HasColumnName("source_ip").HasColumnType("inet");
             e.Property(a => a.SourceUser).HasColumnName("source_user");
             e.Property(a => a.DeduplicatedCount).HasColumnName("deduplicated_count");
             e.Property(a => a.CreatedAt).HasColumnName("created_at");

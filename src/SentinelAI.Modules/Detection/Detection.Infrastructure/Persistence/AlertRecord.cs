@@ -12,7 +12,7 @@ public sealed class AlertRecord
     public string[]    MitreTechniques  { get; set; } = [];
     public string      Status           { get; set; } = "new";
     public string      Fingerprint      { get; set; } = string.Empty;
-    public string?     SourceIp         { get; set; }
+    public System.Net.IPAddress? SourceIp { get; set; }
     public string?     SourceUser       { get; set; }
     public int         DeduplicatedCount { get; set; } = 1;
     public DateTimeOffset CreatedAt     { get; set; }

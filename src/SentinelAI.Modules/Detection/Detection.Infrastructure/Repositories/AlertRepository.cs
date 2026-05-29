@@ -12,6 +12,8 @@ public sealed class AlertRepository(
 
     public async Task SaveAsync(NewAlertData data, CancellationToken ct)
     {
+        System.Net.IPAddress.TryParse(data.SourceIp, out var sourceIp);
+
         var entity = new AlertRecord
         {
             Id               = data.Id,
@@ -23,7 +25,7 @@ public sealed class AlertRepository(
             Severity         = data.Severity,
             MitreTechniques  = data.MitreTechniques,
             Fingerprint      = data.Fingerprint,
-            SourceIp         = data.SourceIp,
+            SourceIp         = sourceIp,
             SourceUser       = data.SourceUser,
             CreatedAt        = data.CreatedAt,
             UpdatedAt        = data.CreatedAt,

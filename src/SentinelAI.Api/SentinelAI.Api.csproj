@@ -1,15 +1,16 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>SentinelAI.Api</RootNamespace>
+    <UserSecretsId>cd571a5f-fac2-4962-b517-70aa25bdb257</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
     <!-- Framework -->
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi"                  Version="10.0.8" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.8" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.8" />
     <PackageReference Include="Microsoft.AspNetCore.SignalR.StackExchangeRedis" Version="10.0.8" />
 
@@ -17,7 +18,7 @@
     <PackageReference Include="StackExchange.Redis" Version="2.8.16" />
 
     <!-- Logging -->
-    <PackageReference Include="Serilog.AspNetCore"   Version="8.0.3" />
+    <PackageReference Include="Serilog.AspNetCore" Version="8.0.3" />
     <PackageReference Include="Serilog.Sinks.Console" Version="6.0.0" />
 
     <!-- Validation -->
@@ -25,10 +26,10 @@
 
     <!-- Version conflict resolution: force Npgsql's EF Core deps over lower transitive versions -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Abstractions" Version="9.0.4" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational"   Version="9.0.4" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="9.0.4" />
 
     <!-- Phase 2 (Ingestion): -->
-    <PackageReference Include="MassTransit"        Version="8.3.6" />
+    <PackageReference Include="MassTransit" Version="8.3.6" />
     <PackageReference Include="MassTransit.RabbitMQ" Version="8.3.6" />
     <!-- Phase 2+ (Health Checks):
       <PackageReference Include="AspNetCore.HealthChecks.NpgSql"   Version="9.0.0" />

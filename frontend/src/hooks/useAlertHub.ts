@@ -17,28 +17,54 @@ export function useAlertHub() {
   const connRef      = useRef<HubConnection | null>(null);
 
   useEffect(() => {
+    // Don't attempt connection if there is no token — the hub requires auth.
+    if (!getToken()) {
+      setStatus("disconnected");
+      return;
+    }
+
     const conn = buildAlertConnection(getToken);
     connRef.current = conn;
 
-    conn.on("ReceiveAlert",  (alert: Alert) => prependAlert(alert));
-    conn.on("AlertUpdated",  (alert: Alert) => upsertAlert(alert));
-
-    conn.onreconnecting(() => setStatus("reconnecting"));
-    conn.onreconnected(async () => {
-      setStatus("connected");
-      await conn.invoke("SubscribeToAlerts", MIN_SEVERITY).catch(() => {});
+    conn.on("ReceiveAlert", (alert: Alert) => {
+      console.log("[AlertHub] ReceiveAlert", alert.id, "severity", alert.severity);
+      prependAlert(alert);
     });
-    conn.onclose(() => setStatus("disconnected"));
+    conn.on("AlertUpdated", (alert: Alert) => upsertAlert(alert));
+
+    conn.onreconnecting((err) => {
+      console.warn("[AlertHub] Reconnecting…", err?.message);
+      setStatus("reconnecting");
+    });
+    conn.onreconnected(async () => {
+      console.info("[AlertHub] Reconnected.");
+      setStatus("connected");
+      await conn.invoke("SubscribeToAlerts", MIN_SEVERITY).catch((err: unknown) => {
+        console.error("[AlertHub] SubscribeToAlerts failed after reconnect:", err);
+      });
+    });
+    conn.onclose((err) => {
+      console.warn("[AlertHub] Connection closed.", err?.message);
+      setStatus("disconnected");
+    });
 
     setStatus("connecting");
-    conn.start()
+    console.info("[AlertHub] Starting connection to hub…");
+
+    conn
+      .start()
       .then(() => {
+        console.info("[AlertHub] Connected.");
         setStatus("connected");
         return conn.invoke("SubscribeToAlerts", MIN_SEVERITY);
       })
-      .catch(() => setStatus("disconnected"));
+      .catch((err: unknown) => {
+        console.error("[AlertHub] Connection failed:", err);
+        setStatus("disconnected");
+      });
 
     return () => {
+      console.info("[AlertHub] Stopping connection.");
       conn.stop();
       connRef.current = null;
     };

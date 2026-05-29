@@ -20,7 +20,7 @@ internal static class AlertMapper
         r.Status,
         r.Fingerprint,
         r.DeduplicatedCount,
-        r.SourceIp,
+        r.SourceIp?.ToString(),
         r.SourceUser,
         r.CreatedAt);
 

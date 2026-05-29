@@ -14,7 +14,7 @@ public sealed class AlertReadRecord
     public string Status        { get; set; } = "new";
     public string Fingerprint   { get; set; } = "";
     public int DeduplicatedCount { get; set; } = 1;
-    public string? SourceIp     { get; set; }
+    public System.Net.IPAddress? SourceIp { get; set; }
     public string? SourceUser   { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }

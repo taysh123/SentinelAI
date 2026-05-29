@@ -30,13 +30,16 @@ public sealed class AuthService(
         user.RecordLogin();
         await users.SaveChangesAsync(ct);
 
+        System.Net.IPAddress.TryParse(ipAddress, out var clientIp);
+
         var (rawRefresh, refreshHash) = tokenService.GenerateRefreshToken();
         var refreshToken = RefreshToken.Create(
             user.Id,
             refreshHash,
+            Guid.NewGuid(),
             DateTime.UtcNow.AddDays(_refreshOptions.RefreshTokenExpiryDays),
             userAgent,
-            ipAddress);
+            clientIp);
 
         await refreshTokens.AddAsync(refreshToken, ct);
         await refreshTokens.SaveChangesAsync(ct);
@@ -70,13 +73,16 @@ public sealed class AuthService(
         if (user is null || !user.IsActive)
             throw new UnauthorizedAccessException("User not found or inactive.");
 
+        System.Net.IPAddress.TryParse(ipAddress, out var clientIp);
+
         var (newRawRefresh, newRefreshHash) = tokenService.GenerateRefreshToken();
         var newRefreshToken = RefreshToken.Create(
             user.Id,
             newRefreshHash,
+            stored.FamilyId,
             DateTime.UtcNow.AddDays(_refreshOptions.RefreshTokenExpiryDays),
             userAgent,
-            ipAddress);
+            clientIp);
 
         await refreshTokens.AddAsync(newRefreshToken, ct);
         await refreshTokens.SaveChangesAsync(ct);

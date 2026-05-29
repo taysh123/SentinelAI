@@ -32,8 +32,10 @@ public sealed class AuthDbContext(DbContextOptions<AuthDbContext> options) : DbC
             b.Property(rt => rt.Id).HasColumnName("id");
             b.Property(rt => rt.UserId).HasColumnName("user_id");
             b.Property(rt => rt.TokenHash).HasColumnName("token_hash").IsRequired();
+            b.Property(rt => rt.FamilyId).HasColumnName("family_id");
             b.Property(rt => rt.ExpiresAt).HasColumnName("expires_at");
             b.Property(rt => rt.Revoked).HasColumnName("revoked");
+            b.Property(rt => rt.RevokedAt).HasColumnName("revoked_at");
             b.Property(rt => rt.IssuedAt).HasColumnName("issued_at");
             b.Property(rt => rt.UserAgent).HasColumnName("user_agent");
             b.Property(rt => rt.IpAddress).HasColumnName("ip_address");

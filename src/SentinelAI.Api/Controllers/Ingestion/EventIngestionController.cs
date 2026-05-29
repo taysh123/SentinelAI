@@ -3,18 +3,18 @@ using Ingestion.Application.DTOs;
 using Ingestion.Application.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using SentinelAI.Api.Filters;
+using SentinelAI.Api.Authentication;
 using SentinelAI.SharedKernel.Security;
 
 namespace SentinelAI.Api.Controllers.Ingestion;
 
 [ApiController]
 [Route("api/v1/agents")]
-[Authorize(Policy = PolicyNames.RequireAgent)]
+[Authorize(AuthenticationSchemes = AgentHmacAuthenticationHandler.SchemeName,
+           Policy = PolicyNames.RequireAgent)]
 public sealed class EventIngestionController(IIngestionService ingestionService) : ControllerBase
 {
     [HttpPost("{agentId:guid}/events")]
-    [ServiceFilter(typeof(AgentHmacFilter))]
     public async Task<IActionResult> IngestEventsAsync(Guid agentId, CancellationToken ct)
     {
         Request.Body.Position = 0;
