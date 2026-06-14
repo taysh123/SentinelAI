@@ -36,7 +36,7 @@ Write-Host "==> Staging release files" -ForegroundColor Cyan
 # robocopy mirrors the tree into staging, excluding heavy/secret/build artifacts.
 # Exit codes 0-7 indicate success; 8+ is a real error.
 $excludeDirs  = @('node_modules','bin','obj','.next','.git','.vs','.vscode','.ai','.claude','dist','TestResults','.turbo','out')
-$excludeFiles = @('.env','*.log','*.user','*.suo','*.tsbuildinfo','private.pem','public.pem')
+$excludeFiles = @('.env','.env.local','.env.*.local','*.log','*.user','*.suo','*.tsbuildinfo','private.pem','public.pem')
 
 robocopy $root $stage /E /NFL /NDL /NJH /NJS /NP `
     /XD @excludeDirs `
