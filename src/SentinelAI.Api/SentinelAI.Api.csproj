@@ -58,6 +58,8 @@
     <ProjectReference Include="..\SentinelAI.Modules\ThreatScoring\ThreatScoring.Infrastructure\ThreatScoring.Infrastructure.csproj" />
     <!-- Phase 4: Alerts module -->
     <ProjectReference Include="..\SentinelAI.Modules\Alerts\Alerts.Infrastructure\Alerts.Infrastructure.csproj" />
+    <!-- Phase 5C: Incidents module -->
+    <ProjectReference Include="..\SentinelAI.Modules\Incidents\Incidents.Infrastructure\Incidents.Infrastructure.csproj" />
     <!-- Phase 5: AiAnalysis module -->
     <ProjectReference Include="..\SentinelAI.Modules\AiAnalysis\AiAnalysis.Infrastructure\AiAnalysis.Infrastructure.csproj" />
   </ItemGroup>

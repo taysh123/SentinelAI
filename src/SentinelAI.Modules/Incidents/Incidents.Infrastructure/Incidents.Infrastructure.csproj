@@ -5,6 +5,13 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL"   Version="9.0.4" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design"    Version="9.0.4" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\Incidents.Application\Incidents.Application.csproj" />
     <ProjectReference Include="..\Incidents.Domain\Incidents.Domain.csproj" />
     <ProjectReference Include="..\..\..\SentinelAI.SharedKernel\SentinelAI.SharedKernel.csproj" />

@@ -3,6 +3,8 @@ using AiAnalysis.Infrastructure;
 using Agents.Infrastructure;
 using Alerts.Infrastructure;
 using Alerts.Infrastructure.Hubs;
+using Incidents.Infrastructure;
+using Incidents.Infrastructure.Hubs;
 using Auth.Infrastructure;
 using Detection.Infrastructure;
 using Ingestion.Infrastructure;
@@ -84,6 +86,9 @@ try
 
     // ── Alerts module (Phase 4) ───────────────────────────────────────────────
     builder.Services.AddAlertsModule(builder.Configuration);
+
+    // ── Incidents module (Phase 5C) ───────────────────────────────────────────
+    builder.Services.AddIncidentsModule(builder.Configuration);
 
     // ── AiAnalysis module (Phase 5) ───────────────────────────────────────────
     builder.Services.AddAiAnalysisModule();
@@ -194,6 +199,7 @@ try
     app.MapHealthChecks("/health");
 
     app.MapHub<AlertHub>("/hubs/alerts");
+    app.MapHub<IncidentHub>("/hubs/incidents");
     // Phase 5+: app.MapHub<AgentCommandHub>("/hubs/agents");
 
     app.Run();
