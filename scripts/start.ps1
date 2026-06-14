@@ -49,6 +49,13 @@ function Set-EnvLine([string[]]$lines, [string]$key, [string]$value) {
     return $out
 }
 
+Write-Host ""
+Write-Host "===================================================" -ForegroundColor Cyan
+Write-Host "   SentinelAI  -  AI-powered SOC Platform" -ForegroundColor Cyan
+Write-Host "   Starting the full stack with Docker..." -ForegroundColor DarkCyan
+Write-Host "===================================================" -ForegroundColor Cyan
+Write-Host ""
+
 # --- 1. Docker check ---
 # Note: native stderr must not be merged into the PowerShell error stream. Windows
 # PowerShell 5.1 wraps native stderr as a terminating error under
@@ -144,5 +151,12 @@ Write-Host "Demo login (or click 'Sign in as demo analyst'):" -ForegroundColor C
 Write-Host "  Email    : admin@sentinelai.local"
 Write-Host "  Password : SentinelAdmin123!"
 Write-Host ""
-Write-Host "Stop with: ./scripts/stop.ps1" -ForegroundColor DarkGray
+$googleSet = Get-Content $envPath | Where-Object { $_ -match '^\s*GOOGLE_CLIENT_ID\s*=\s*\S' }
+if ($googleSet) {
+    Write-Host "Google sign-in: enabled (Continue with Google available)." -ForegroundColor Green
+} else {
+    Write-Host "Google sign-in: disabled (optional - set GOOGLE_CLIENT_ID in .env to enable)." -ForegroundColor DarkGray
+}
+Write-Host ""
+Write-Host "Stop with: scripts\stop.bat  (or ./scripts/stop.ps1)" -ForegroundColor DarkGray
 Start-Process 'http://localhost:3000' | Out-Null

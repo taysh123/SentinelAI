@@ -10,6 +10,11 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
+# Optional Google sign-in: NEXT_PUBLIC_* must be present at build time to be baked in.
+# Empty by default → the login page simply hides the Google button.
+ARG NEXT_PUBLIC_GOOGLE_CLIENT_ID=
+ENV NEXT_PUBLIC_GOOGLE_CLIENT_ID=$NEXT_PUBLIC_GOOGLE_CLIENT_ID
+
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
 

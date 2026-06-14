@@ -84,6 +84,8 @@ services:
       Jwt__PrivateKeyBase64: ${JWT_PRIVATE_KEY_BASE64}
       Jwt__PublicKeyBase64: ${JWT_PUBLIC_KEY_BASE64}
       Claude__ApiKey: ${CLAUDE_API_KEY}
+      # Optional Google sign-in — empty disables the feature (no platform-owned keys).
+      Google__ClientId: ${GOOGLE_CLIENT_ID:-}
     ports:
       - "5000:8080"
     depends_on:
@@ -110,6 +112,9 @@ services:
     build:
       context: ./frontend
       dockerfile: ../infra/docker/frontend.Dockerfile
+      args:
+        # NEXT_PUBLIC_* are baked at build time, so the Client ID must be a build arg.
+        NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-${GOOGLE_CLIENT_ID:-}}
     container_name: sentinelai-frontend
     environment:
       NEXT_PUBLIC_API_URL: http://localhost:5000
