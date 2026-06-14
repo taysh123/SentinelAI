@@ -5,6 +5,13 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL"     Version="9.0.4" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design"      Version="9.0.4">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\AiAnalysis.Application\AiAnalysis.Application.csproj" />
     <ProjectReference Include="..\AiAnalysis.Domain\AiAnalysis.Domain.csproj" />
     <ProjectReference Include="..\..\..\SentinelAI.SharedKernel\SentinelAI.SharedKernel.csproj" />

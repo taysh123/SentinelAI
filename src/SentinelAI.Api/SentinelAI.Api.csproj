@@ -26,7 +26,12 @@
 
     <!-- Version conflict resolution: force Npgsql's EF Core deps over lower transitive versions -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Abstractions" Version="9.0.4" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="9.0.4" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational"   Version="9.0.4" />
+    <!-- Required by dotnet ef CLI when this project is the startup project -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design"       Version="9.0.4">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
 
     <!-- Phase 2 (Ingestion): -->
     <PackageReference Include="MassTransit" Version="8.3.6" />
@@ -53,6 +58,8 @@
     <ProjectReference Include="..\SentinelAI.Modules\ThreatScoring\ThreatScoring.Infrastructure\ThreatScoring.Infrastructure.csproj" />
     <!-- Phase 4: Alerts module -->
     <ProjectReference Include="..\SentinelAI.Modules\Alerts\Alerts.Infrastructure\Alerts.Infrastructure.csproj" />
+    <!-- Phase 5: AiAnalysis module -->
+    <ProjectReference Include="..\SentinelAI.Modules\AiAnalysis\AiAnalysis.Infrastructure\AiAnalysis.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -16,4 +16,7 @@ public sealed record AlertDto(
     int DeduplicatedCount,
     string? SourceIp,
     string? SourceUser,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt,
+    // Phase 5A: AI enrichment — null when AI mode is OFF or not yet fetched
+    string?   AiExplanation = null,
+    string[]? AiNextSteps   = null);

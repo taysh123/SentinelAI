@@ -1,3 +1,5 @@
+using AiAnalysis.Application;
+using AiAnalysis.Infrastructure;
 using Agents.Infrastructure;
 using Alerts.Infrastructure;
 using Alerts.Infrastructure.Hubs;
@@ -82,6 +84,10 @@ try
 
     // ── Alerts module (Phase 4) ───────────────────────────────────────────────
     builder.Services.AddAlertsModule(builder.Configuration);
+
+    // ── AiAnalysis module (Phase 5) ───────────────────────────────────────────
+    builder.Services.AddAiAnalysisModule();
+    builder.Services.AddAiAnalysisInfrastructure(builder.Configuration);
 
     // ── MassTransit / RabbitMQ ────────────────────────────────────────────────
     builder.Services.AddMassTransit(x =>

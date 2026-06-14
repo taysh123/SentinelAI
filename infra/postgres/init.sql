@@ -328,3 +328,19 @@ VALUES
         80, 'privilege_escalation', 1, 'active', 0.05
     )
 ON CONFLICT (id) DO NOTHING;
+
+-- ============================================================
+-- PHASE 5 — PLATFORM SETTINGS (singleton row, AI mode OFF by default)
+-- id = fixed UUID '00000000-0000-0000-0000-000000000001'
+-- ============================================================
+
+CREATE TABLE platform_settings (
+    id              UUID         PRIMARY KEY,
+    ai_mode_enabled BOOLEAN      NOT NULL DEFAULT FALSE,
+    updated_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+    updated_by      TEXT
+);
+
+INSERT INTO platform_settings (id, ai_mode_enabled, updated_at)
+VALUES ('00000000-0000-0000-0000-000000000001', FALSE, NOW())
+ON CONFLICT DO NOTHING;

@@ -1,3 +1,5 @@
+using AiAnalysis.Application.DTOs;
+using AiAnalysis.Application.Services;
 using Alerts.Application.Queries;
 using Alerts.Application.Repositories;
 using Microsoft.AspNetCore.Authorization;
@@ -9,7 +11,9 @@ namespace SentinelAI.Api.Controllers.Alerts;
 [ApiController]
 [Route("api/v1/alerts")]
 [Authorize(Policy = PolicyNames.RequireViewer)]
-public sealed class AlertsController(IAlertReadRepository alertRepository) : ControllerBase
+public sealed class AlertsController(
+    IAlertReadRepository alertRepository,
+    IAiAnalysisService   aiAnalysis) : ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> GetAlerts(
@@ -36,7 +40,28 @@ public sealed class AlertsController(IAlertReadRepository alertRepository) : Con
     public async Task<IActionResult> GetAlert(Guid id, CancellationToken ct)
     {
         var alert = await alertRepository.GetByIdAsync(id, ct);
-        return alert is null ? NotFound() : Ok(alert);
+        if (alert is null) return NotFound();
+
+        // AI enrichment is on-demand (only on single-alert fetch, never on list/stream).
+        // Returns null when AI mode is OFF — no error surfaces to the client.
+        var ctx = new AlertAnalysisContext(
+            alert.Title,
+            alert.Description,
+            alert.Severity,
+            alert.MitreTechniques,
+            alert.SourceIp,
+            alert.SourceUser,
+            alert.ThreatScore);
+
+        var explanation = await aiAnalysis.ExplainAlertAsync(ctx, ct);
+
+        var enriched = alert with
+        {
+            AiExplanation = explanation?.Summary,
+            AiNextSteps   = explanation?.NextSteps,
+        };
+
+        return Ok(enriched);
     }
 
     [HttpPatch("{id:guid}/status")]

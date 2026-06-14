@@ -1,14 +1,16 @@
 "use client";
 
-import { Bell, Search, User } from "lucide-react";
+import { Bell, Brain, Search, User } from "lucide-react";
 import { useAlertStore } from "@/lib/stores/alertStore";
 import { useAuthStore } from "@/lib/stores/authStore";
+import { useSettingsStore } from "@/lib/stores/settingsStore";
 import { severityLevel } from "@/lib/severity";
 import { cn } from "@/lib/utils";
 
 export function TopNav() {
-  const liveAlerts  = useAlertStore((s) => s.liveAlerts);
-  const user        = useAuthStore((s) => s.user);
+  const liveAlerts    = useAlertStore((s) => s.liveAlerts);
+  const user          = useAuthStore((s) => s.user);
+  const aiModeEnabled = useSettingsStore((s) => s.aiModeEnabled);
 
   const unreadCritical = liveAlerts.filter(
     (a) => a.status === "new" && severityLevel(a.severity) === "critical",
@@ -31,6 +33,18 @@ export function TopNav() {
 
       {/* Right actions */}
       <div className="flex items-center gap-3">
+        {/* AI mode indicator */}
+        {aiModeEnabled && (
+          <span
+            title="AI mode is active"
+            className="hidden sm:flex items-center gap-1 rounded-md border border-cyan-DEFAULT/40
+                       bg-cyan-DEFAULT/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider
+                       text-cyan-DEFAULT"
+          >
+            <Brain className="h-3 w-3 animate-pulse" />
+            AI
+          </span>
+        )}
         {/* Alert bell */}
         <button
           type="button"

@@ -22,6 +22,9 @@ export interface Alert {
   sourceIp: string | null;
   sourceUser: string | null;
   createdAt: string;
+  // Phase 5A: AI enrichment — only present on single-alert GET, null when AI mode is OFF
+  aiExplanation?: string | null;
+  aiNextSteps?: string[] | null;
 }
 
 export interface AlertSummary {
