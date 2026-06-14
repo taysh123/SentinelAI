@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>SentinelAI Architecture</title>
+<style>
+  :root{
+    --bg:#0a0e14; --surface:#111620; --border:#1f2733; --muted:#7d8694;
+    --fg:#e6edf3; --cyan:#22d3ee; --amber:#fbbf24; --emerald:#34d399; --violet:#a78bfa; --red:#f87171;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:ui-sans-serif,system-ui,'Segoe UI',Roboto,Arial,sans-serif}
+  body{background:radial-gradient(1200px 600px at 50% -10%,#0d1320,#0a0e14);color:var(--fg);padding:48px 56px}
+  .head{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+  .logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--cyan),#0891b2);display:flex;align-items:center;justify-content:center;font-weight:800;color:#04141a}
+  h1{font-size:26px;letter-spacing:.2px}
+  .sub{color:var(--muted);font-size:14px;margin:2px 0 28px 48px}
+  .row{display:flex;align-items:stretch;gap:14px;flex-wrap:nowrap}
+  .node{flex:1;min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 14px}
+  .node .t{font-weight:700;font-size:14px;margin-bottom:4px}
+  .node .d{color:var(--muted);font-size:11.5px;line-height:1.45}
+  .tag{display:inline-block;font:600 10px ui-monospace,monospace;color:var(--cyan);background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.25);border-radius:6px;padding:1px 6px;margin-top:8px}
+  .arrow{align-self:center;color:var(--muted);font-size:20px;flex:0 0 auto}
+  .lane{margin-top:18px;border:1px dashed var(--border);border-radius:16px;padding:16px;position:relative}
+  .lane .lbl{position:absolute;top:-10px;left:16px;background:var(--bg);padding:0 8px;color:var(--muted);font:700 10px ui-sans-serif;letter-spacing:1.5px;text-transform:uppercase}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+  .accent-cyan{border-color:rgba(34,211,238,.4)} .accent-amber{border-color:rgba(251,191,36,.35)}
+  .accent-emerald{border-color:rgba(52,211,153,.35)} .accent-violet{border-color:rgba(167,139,250,.35)}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:middle}
+  .footer{margin-top:26px;color:var(--muted);font-size:11.5px;display:flex;gap:18px;flex-wrap:wrap}
+  .footer b{color:var(--fg)}
+</style>
+</head>
+<body>
+  <div class="head">
+    <div class="logo">S</div>
+    <h1>SentinelAI — System Architecture</h1>
+  </div>
+  <div class="sub">AI-powered SOC platform · ASP.NET Core modular monolith + Next.js · event-driven detection &amp; realtime streaming</div>
+
+  <!-- Pipeline -->
+  <div class="lane">
+    <span class="lbl">Event-driven detection pipeline</span>
+    <div class="row">
+      <div class="node accent-cyan"><div class="t">Agent</div><div class="d">Endpoint sensor. Submits NDJSON event batches signed with <b>X-Agent-HMAC</b>.</div><span class="tag">HMAC-SHA256</span></div>
+      <div class="arrow">→</div>
+      <div class="node"><div class="t">Ingestion</div><div class="d">Validates &amp; normalizes raw events into a canonical schema.</div><span class="tag">RawEvent → Normalized</span></div>
+      <div class="arrow">→</div>
+      <div class="node"><div class="t">Detection</div><div class="d">4 detectors (brute force, PowerShell, port scan, priv-esc) over Redis window state.</div><span class="tag">IDetector</span></div>
+      <div class="arrow">→</div>
+      <div class="node"><div class="t">Threat Scoring</div><div class="d">Composite score + MITRE ATT&amp;CK mapping.</div><span class="tag">ThreatScore</span></div>
+      <div class="arrow">→</div>
+      <div class="node accent-amber"><div class="t">Alerts</div><div class="d">Persisted, deduplicated, streamed to the SOC in real time.</div><span class="tag">Alert</span></div>
+    </div>
+  </div>
+
+  <!-- Backbone -->
+  <div class="grid3">
+    <div class="node"><div class="t"><span class="dot" style="background:var(--amber)"></span>RabbitMQ</div><div class="d">Topic + fanout exchanges connect every pipeline stage (MassTransit).</div></div>
+    <div class="node"><div class="t"><span class="dot" style="background:var(--red)"></span>PostgreSQL 16</div><div class="d">Partitioned events, alerts, incidents, audit log, users (RS256 JWT auth).</div></div>
+    <div class="node"><div class="t"><span class="dot" style="background:var(--emerald)"></span>Redis 7</div><div class="d">Detection window state + SignalR backplane for horizontal scale.</div></div>
+  </div>
+
+  <!-- Realtime + product modules -->
+  <div class="grid3">
+    <div class="node accent-emerald"><div class="t">Realtime (SignalR)</div><div class="d">AlertHub &amp; IncidentHub push live updates over Redis backplane to the dashboard.</div><span class="tag">/hubs/alerts · /hubs/incidents</span></div>
+    <div class="node accent-violet"><div class="t">AI Analysis</div><div class="d">Optional, off by default. Mock provider (free) behind a clean seam for a user-keyed Claude/OpenAI provider.</div><span class="tag">IAiAnalysisService</span></div>
+    <div class="node accent-cyan"><div class="t">Incidents</div><div class="d">Group alerts → incidents; status workflow, assignment, notes, timeline.</div><span class="tag">Open · Investigating · Resolved</span></div>
+  </div>
+
+  <!-- Frontend -->
+  <div class="lane" style="margin-top:18px">
+    <span class="lbl">Frontend</span>
+    <div class="row">
+      <div class="node accent-cyan" style="flex:2"><div class="t">Next.js 15 SOC Dashboard</div><div class="d">App Router · TypeScript · Tailwind · Zustand · Recharts. Live alert feed, AI analysis panel, incident Kanban. Auth: demo, email/password, Continue with Google (GIS).</div><span class="tag">Vercel-ready</span></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span><b>8 bounded contexts:</b> Auth · Agents · Ingestion · Detection · Alerts · Incidents · ThreatScoring · AiAnalysis</span>
+    <span><b>Security:</b> RS256 JWT · refresh rotation · RBAC · rate limiting · agent HMAC</span>
+  </div>
+</body>
+</html>

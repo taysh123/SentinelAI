@@ -1,0 +1,13 @@
+{
+  "name": "sentinelai-screenshots",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Playwright screenshot capture for the SentinelAI portfolio package (uses system Chrome).",
+  "type": "module",
+  "scripts": {
+    "capture": "node capture.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}
