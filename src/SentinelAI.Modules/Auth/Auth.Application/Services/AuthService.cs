@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Auth.Application.DTOs;
 using Auth.Domain.Entities;
+using Microsoft.Extensions.Options;
 using SentinelAI.SharedKernel.Audit;
 
 namespace Auth.Application.Services;
@@ -11,10 +12,13 @@ public sealed class AuthService(
     IRefreshTokenRepository refreshTokens,
     ITokenService tokenService,
     IPasswordHasher passwordHasher,
+    IGoogleTokenValidator googleValidator,
     IAuditLog auditLog,
-    Microsoft.Extensions.Options.IOptions<JwtRefreshOptions> refreshOptions) : IAuthService
+    IOptions<JwtRefreshOptions> refreshOptions,
+    IOptions<GoogleAuthOptions> googleOptions) : IAuthService
 {
     private readonly JwtRefreshOptions _refreshOptions = refreshOptions.Value;
+    private readonly GoogleAuthOptions _googleOptions = googleOptions.Value;
 
     public async Task<LoginResponse> LoginAsync(
         LoginRequest request,
@@ -24,34 +28,67 @@ public sealed class AuthService(
     {
         var user = await users.GetByEmailAsync(request.Email, ct);
 
-        if (user is null || !user.IsActive || !passwordHasher.Verify(request.Password, user.PasswordHash))
+        // PasswordHash is null for Google-only accounts — they must use "Continue with Google".
+        if (user is null || !user.IsActive || user.PasswordHash is null ||
+            !passwordHasher.Verify(request.Password, user.PasswordHash))
             throw new UnauthorizedAccessException("Invalid credentials.");
 
         user.RecordLogin();
         await users.SaveChangesAsync(ct);
 
-        System.Net.IPAddress.TryParse(ipAddress, out var clientIp);
-
-        var (rawRefresh, refreshHash) = tokenService.GenerateRefreshToken();
-        var refreshToken = RefreshToken.Create(
-            user.Id,
-            refreshHash,
-            Guid.NewGuid(),
-            DateTime.UtcNow.AddDays(_refreshOptions.RefreshTokenExpiryDays),
-            userAgent,
-            clientIp);
-
-        await refreshTokens.AddAsync(refreshToken, ct);
-        await refreshTokens.SaveChangesAsync(ct);
-
-        var accessToken = tokenService.GenerateAccessToken(user);
-        var expiry = tokenService.GetExpiry(accessToken) ?? DateTime.UtcNow.AddMinutes(15);
+        var response = await IssueTokensAsync(user, userAgent, ipAddress, Guid.NewGuid(), ct);
 
         await auditLog.WriteAsync(new AuditEntry(
             user.Id, "user", "login", "user", user.Id.ToString(),
             new { ipAddress }, ipAddress), ct);
 
-        return new LoginResponse(accessToken, rawRefresh, expiry, ToDto(user));
+        return response;
+    }
+
+    public async Task<LoginResponse> GoogleSignInAsync(
+        string credential,
+        string? userAgent,
+        string? ipAddress,
+        CancellationToken ct = default)
+    {
+        if (!googleValidator.IsConfigured)
+            throw new InvalidOperationException("Google sign-in is not configured.");
+
+        var info = await googleValidator.ValidateAsync(credential, ct);
+        if (info is null || !info.EmailVerified)
+            throw new UnauthorizedAccessException("Invalid or unverified Google credential.");
+
+        // Match by stable Google subject first, then by email (links a pre-existing local account).
+        var user = await users.GetByGoogleSubAsync(info.Subject, ct)
+                   ?? await users.GetByEmailAsync(info.Email, ct);
+
+        var isNew = user is null;
+        if (user is null)
+        {
+            // First Google sign-in = signup: auto-create a local user with the default role.
+            user = User.CreateExternal(info.Email, info.Name, _googleOptions.DefaultRole, info.Subject);
+            await users.AddAsync(user, ct);
+            await users.SaveChangesAsync(ct);
+        }
+        else if (user.GoogleSub is null)
+        {
+            user.LinkGoogle(info.Subject);
+            await users.SaveChangesAsync(ct);
+        }
+
+        if (!user.IsActive)
+            throw new UnauthorizedAccessException("User account is inactive.");
+
+        user.RecordLogin();
+        await users.SaveChangesAsync(ct);
+
+        var response = await IssueTokensAsync(user, userAgent, ipAddress, Guid.NewGuid(), ct);
+
+        await auditLog.WriteAsync(new AuditEntry(
+            user.Id, "user", isNew ? "signup_google" : "login_google", "user", user.Id.ToString(),
+            new { info.Email, ipAddress }, ipAddress), ct);
+
+        return response;
     }
 
     public async Task<LoginResponse> RefreshAsync(
@@ -73,24 +110,8 @@ public sealed class AuthService(
         if (user is null || !user.IsActive)
             throw new UnauthorizedAccessException("User not found or inactive.");
 
-        System.Net.IPAddress.TryParse(ipAddress, out var clientIp);
-
-        var (newRawRefresh, newRefreshHash) = tokenService.GenerateRefreshToken();
-        var newRefreshToken = RefreshToken.Create(
-            user.Id,
-            newRefreshHash,
-            stored.FamilyId,
-            DateTime.UtcNow.AddDays(_refreshOptions.RefreshTokenExpiryDays),
-            userAgent,
-            clientIp);
-
-        await refreshTokens.AddAsync(newRefreshToken, ct);
-        await refreshTokens.SaveChangesAsync(ct);
-
-        var accessToken = tokenService.GenerateAccessToken(user);
-        var expiry = tokenService.GetExpiry(accessToken) ?? DateTime.UtcNow.AddMinutes(15);
-
-        return new LoginResponse(accessToken, newRawRefresh, expiry, ToDto(user));
+        // Rotate within the same token family.
+        return await IssueTokensAsync(user, userAgent, ipAddress, stored.FamilyId, ct);
     }
 
     public async Task LogoutAsync(
@@ -118,6 +139,30 @@ public sealed class AuthService(
     {
         var user = await users.GetByIdAsync(userId, ct);
         return user is null ? null : ToDto(user);
+    }
+
+    // Shared by login, Google sign-in, and refresh: mint a rotated refresh token + access token.
+    private async Task<LoginResponse> IssueTokensAsync(
+        User user, string? userAgent, string? ipAddress, Guid familyId, CancellationToken ct)
+    {
+        System.Net.IPAddress.TryParse(ipAddress, out var clientIp);
+
+        var (rawRefresh, refreshHash) = tokenService.GenerateRefreshToken();
+        var refreshToken = RefreshToken.Create(
+            user.Id,
+            refreshHash,
+            familyId,
+            DateTime.UtcNow.AddDays(_refreshOptions.RefreshTokenExpiryDays),
+            userAgent,
+            clientIp);
+
+        await refreshTokens.AddAsync(refreshToken, ct);
+        await refreshTokens.SaveChangesAsync(ct);
+
+        var accessToken = tokenService.GenerateAccessToken(user);
+        var expiry = tokenService.GetExpiry(accessToken) ?? DateTime.UtcNow.AddMinutes(15);
+
+        return new LoginResponse(accessToken, rawRefresh, expiry, ToDto(user));
     }
 
     private static string HashToken(string token)

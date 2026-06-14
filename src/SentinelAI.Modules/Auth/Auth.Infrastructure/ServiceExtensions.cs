@@ -34,6 +34,10 @@ public static class ServiceExtensions
         // ── Password hasher ───────────────────────────────────────────────────
         services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
 
+        // ── Google sign-in (optional; disabled unless Google:ClientId is configured) ──
+        services.Configure<GoogleAuthOptions>(configuration.GetSection("Google"));
+        services.AddScoped<IGoogleTokenValidator, GoogleTokenValidator>();
+
         // ── Refresh token options ─────────────────────────────────────────────
         services.Configure<JwtRefreshOptions>(configuration.GetSection("Jwt"));
 

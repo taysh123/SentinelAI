@@ -14,17 +14,21 @@ public sealed class AuthServiceTests
     private readonly IRefreshTokenRepository _refreshTokens = Substitute.For<IRefreshTokenRepository>();
     private readonly ITokenService _tokenService = Substitute.For<ITokenService>();
     private readonly IPasswordHasher _passwordHasher = Substitute.For<IPasswordHasher>();
+    private readonly IGoogleTokenValidator _googleValidator = Substitute.For<IGoogleTokenValidator>();
     private readonly IAuditLog _auditLog = Substitute.For<IAuditLog>();
     private readonly AuthService _sut;
 
     private static readonly IOptions<JwtRefreshOptions> DefaultRefreshOptions =
         Options.Create(new JwtRefreshOptions { RefreshTokenExpiryDays = 7 });
 
+    private static readonly IOptions<GoogleAuthOptions> DefaultGoogleOptions =
+        Options.Create(new GoogleAuthOptions { ClientId = "test-client-id", DefaultRole = "analyst" });
+
     public AuthServiceTests()
     {
         _sut = new AuthService(
-            _users, _refreshTokens, _tokenService, _passwordHasher, _auditLog,
-            DefaultRefreshOptions);
+            _users, _refreshTokens, _tokenService, _passwordHasher, _googleValidator, _auditLog,
+            DefaultRefreshOptions, DefaultGoogleOptions);
     }
 
     // ── Login ─────────────────────────────────────────────────────────────────
@@ -178,5 +182,85 @@ public sealed class AuthServiceTests
         var dto = await _sut.GetCurrentUserAsync(Guid.NewGuid());
 
         dto.Should().BeNull();
+    }
+
+    // ── Google sign-in (signup + login) ────────────────────────────────────────
+
+    private void StubTokenIssuance()
+    {
+        _tokenService.GenerateAccessToken(Arg.Any<User>()).Returns("access-token");
+        _tokenService.GenerateRefreshToken().Returns(("raw-refresh", "hashed-refresh"));
+        _tokenService.GetExpiry("access-token").Returns(DateTime.UtcNow.AddMinutes(15));
+    }
+
+    [Fact]
+    public async Task GoogleSignInAsync_FirstTime_CreatesUserWithDefaultRole()
+    {
+        _googleValidator.IsConfigured.Returns(true);
+        _googleValidator.ValidateAsync("id-token", Arg.Any<CancellationToken>())
+            .Returns(new GoogleUserInfo("google-sub-1", "new@gmail.com", true, "New User"));
+        _users.GetByGoogleSubAsync("google-sub-1").Returns((User?)null);
+        _users.GetByEmailAsync("new@gmail.com").Returns((User?)null);
+        StubTokenIssuance();
+
+        var result = await _sut.GoogleSignInAsync("id-token", null, null);
+
+        result.AccessToken.Should().Be("access-token");
+        result.User.Email.Should().Be("new@gmail.com");
+        await _users.Received(1).AddAsync(Arg.Is<User>(u =>
+            u.Email == "new@gmail.com" && u.Role == "analyst" &&
+            u.AuthProvider == "google" && u.GoogleSub == "google-sub-1" &&
+            u.PasswordHash == null));
+    }
+
+    [Fact]
+    public async Task GoogleSignInAsync_ReturningUser_ReusesExistingAndDoesNotCreate()
+    {
+        var existing = User.CreateExternal("repeat@gmail.com", "Repeat", "analyst", "google-sub-2");
+        _googleValidator.IsConfigured.Returns(true);
+        _googleValidator.ValidateAsync("id-token", Arg.Any<CancellationToken>())
+            .Returns(new GoogleUserInfo("google-sub-2", "repeat@gmail.com", true, "Repeat"));
+        _users.GetByGoogleSubAsync("google-sub-2").Returns(existing);
+        StubTokenIssuance();
+
+        var result = await _sut.GoogleSignInAsync("id-token", null, null);
+
+        result.User.Email.Should().Be("repeat@gmail.com");
+        await _users.DidNotReceive().AddAsync(Arg.Any<User>());
+    }
+
+    [Fact]
+    public async Task GoogleSignInAsync_UnverifiedEmail_ThrowsUnauthorized()
+    {
+        _googleValidator.IsConfigured.Returns(true);
+        _googleValidator.ValidateAsync("id-token", Arg.Any<CancellationToken>())
+            .Returns(new GoogleUserInfo("sub", "unverified@gmail.com", false, "X"));
+
+        var act = () => _sut.GoogleSignInAsync("id-token", null, null);
+
+        await act.Should().ThrowAsync<UnauthorizedAccessException>();
+        await _users.DidNotReceive().AddAsync(Arg.Any<User>());
+    }
+
+    [Fact]
+    public async Task GoogleSignInAsync_NotConfigured_ThrowsInvalidOperation()
+    {
+        _googleValidator.IsConfigured.Returns(false);
+
+        var act = () => _sut.GoogleSignInAsync("id-token", null, null);
+
+        await act.Should().ThrowAsync<InvalidOperationException>();
+    }
+
+    [Fact]
+    public async Task LoginAsync_GoogleOnlyAccount_CannotPasswordLogin()
+    {
+        // External account has a null password hash → password login must be rejected.
+        var external = User.CreateExternal("google@gmail.com", "G", "analyst", "google-sub-3");
+        _users.GetByEmailAsync("google@gmail.com").Returns(external);
+
+        var act = () => _sut.LoginAsync(new LoginRequest("google@gmail.com", "anything"), null, null);
+
+        await act.Should().ThrowAsync<UnauthorizedAccessException>();
     }
 }

@@ -13,9 +13,13 @@ CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 CREATE TABLE users (
     id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     email           VARCHAR(255) NOT NULL UNIQUE,
-    password_hash   TEXT NOT NULL,
+    -- Nullable: external (Google) users have no local password.
+    password_hash   TEXT,
     full_name       VARCHAR(255),
     role            VARCHAR(50)  NOT NULL DEFAULT 'analyst',
+    -- 'local' for password accounts, 'google' for Google sign-in (signup+login).
+    auth_provider   VARCHAR(20)  NOT NULL DEFAULT 'local',
+    google_sub      TEXT UNIQUE,
     is_active       BOOLEAN      NOT NULL DEFAULT TRUE,
     failed_logins   INT          NOT NULL DEFAULT 0,
     locked_until    TIMESTAMPTZ,

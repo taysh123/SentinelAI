@@ -33,6 +33,31 @@ public sealed class AuthController(IAuthService authService) : ControllerBase
         }
     }
 
+    [HttpPost("google")]
+    [AllowAnonymous]
+    public async Task<IActionResult> Google([FromBody] GoogleSignInRequest request, CancellationToken ct)
+    {
+        try
+        {
+            var result = await authService.GoogleSignInAsync(
+                request.Credential,
+                Request.Headers.UserAgent.ToString(),
+                HttpContext.Connection.RemoteIpAddress?.ToString(),
+                ct);
+
+            return Ok(result);
+        }
+        catch (InvalidOperationException)
+        {
+            // Google sign-in not configured on this deployment.
+            return BadRequest(new { message = "Google sign-in is not configured." });
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Unauthorized(new { message = "Invalid Google credential." });
+        }
+    }
+
     [HttpPost("refresh")]
     [AllowAnonymous]
     public async Task<IActionResult> Refresh([FromBody] TokenRefreshRequest request, CancellationToken ct)

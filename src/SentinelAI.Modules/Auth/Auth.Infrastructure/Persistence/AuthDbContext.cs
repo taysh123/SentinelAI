@@ -16,13 +16,16 @@ public sealed class AuthDbContext(DbContextOptions<AuthDbContext> options) : DbC
             b.HasKey(u => u.Id);
             b.Property(u => u.Id).HasColumnName("id");
             b.Property(u => u.Email).HasColumnName("email").HasMaxLength(255).IsRequired();
-            b.Property(u => u.PasswordHash).HasColumnName("password_hash").IsRequired();
+            b.Property(u => u.PasswordHash).HasColumnName("password_hash");
             b.Property(u => u.FullName).HasColumnName("full_name").HasMaxLength(255);
             b.Property(u => u.Role).HasColumnName("role").HasMaxLength(50).IsRequired();
+            b.Property(u => u.AuthProvider).HasColumnName("auth_provider").HasMaxLength(20).IsRequired();
+            b.Property(u => u.GoogleSub).HasColumnName("google_sub");
             b.Property(u => u.IsActive).HasColumnName("is_active");
             b.Property(u => u.LastLogin).HasColumnName("last_login");
             b.Property(u => u.CreatedAt).HasColumnName("created_at");
             b.HasIndex(u => u.Email).IsUnique();
+            b.HasIndex(u => u.GoogleSub).IsUnique();
         });
 
         modelBuilder.Entity<RefreshToken>(b =>

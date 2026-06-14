@@ -2,6 +2,8 @@ namespace Auth.Application.DTOs;
 
 public sealed record LoginRequest(string Email, string Password);
 
+public sealed record GoogleSignInRequest(string Credential);
+
 public sealed record TokenRefreshRequest(string RefreshToken);
 
 public sealed record LogoutRequest(string RefreshToken);
