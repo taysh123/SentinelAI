@@ -12,13 +12,7 @@ const IS_DEV = process.env.NODE_ENV === "development";
 export function buildAlertConnection(getToken: () => string | null): HubConnection {
   return new HubConnectionBuilder()
     .withUrl(HUB_URL, {
-      accessTokenFactory: () => {
-        const token = getToken();
-        if (IS_DEV && !token) {
-          console.warn("[AlertHub] No access token available — hub will be rejected (401). Log in first.");
-        }
-        return token ?? "";
-      },
+      accessTokenFactory: () => getToken() ?? "",
     })
     .withAutomaticReconnect([0, 2000, 5000, 10000, 30000])
     .configureLogging(IS_DEV ? LogLevel.Information : LogLevel.Warning)

@@ -34,45 +34,26 @@ export function useAlertHub() {
     const conn = buildAlertConnection(getToken);
     connRef.current = conn;
 
-    conn.on("ReceiveAlert", (alert: Alert) => {
-      console.log("[AlertHub] ReceiveAlert", alert.id, "severity", alert.severity);
-      prependAlert(alert);
-    });
+    conn.on("ReceiveAlert", (alert: Alert) => prependAlert(alert));
     conn.on("AlertUpdated", (alert: Alert) => upsertAlert(alert));
 
-    conn.onreconnecting((err) => {
-      console.warn("[AlertHub] Reconnecting…", err?.message);
-      setStatus("reconnecting");
-    });
+    conn.onreconnecting(() => setStatus("reconnecting"));
     conn.onreconnected(async () => {
-      console.info("[AlertHub] Reconnected.");
       setStatus("connected");
-      await conn.invoke("SubscribeToAlerts", MIN_SEVERITY).catch((err: unknown) => {
-        console.error("[AlertHub] SubscribeToAlerts failed after reconnect:", err);
-      });
+      await conn.invoke("SubscribeToAlerts", MIN_SEVERITY).catch(() => {});
     });
-    conn.onclose((err) => {
-      console.warn("[AlertHub] Connection closed.", err?.message);
-      setStatus("disconnected");
-    });
+    conn.onclose(() => setStatus("disconnected"));
 
     setStatus("connecting");
-    console.info("[AlertHub] Starting connection to hub…");
-
     conn
       .start()
       .then(() => {
-        console.info("[AlertHub] Connected.");
         setStatus("connected");
         return conn.invoke("SubscribeToAlerts", MIN_SEVERITY);
       })
-      .catch((err: unknown) => {
-        console.error("[AlertHub] Connection failed:", err);
-        setStatus("disconnected");
-      });
+      .catch(() => setStatus("disconnected"));
 
     return () => {
-      console.info("[AlertHub] Stopping connection.");
       conn.stop();
       connRef.current = null;
     };
