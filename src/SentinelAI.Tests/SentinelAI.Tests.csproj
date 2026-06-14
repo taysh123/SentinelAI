@@ -41,6 +41,8 @@
     <ProjectReference Include="..\SentinelAI.Modules\Detection\Detection.Application\Detection.Application.csproj" />
     <ProjectReference Include="..\SentinelAI.Modules\ThreatScoring\ThreatScoring.Domain\ThreatScoring.Domain.csproj" />
     <ProjectReference Include="..\SentinelAI.Modules\ThreatScoring\ThreatScoring.Application\ThreatScoring.Application.csproj" />
+    <ProjectReference Include="..\SentinelAI.Modules\AiAnalysis\AiAnalysis.Application\AiAnalysis.Application.csproj" />
+    <ProjectReference Include="..\SentinelAI.Modules\AiAnalysis\AiAnalysis.Infrastructure\AiAnalysis.Infrastructure.csproj" />
     <ProjectReference Include="..\SentinelAI.Api\SentinelAI.Api.csproj" />
   </ItemGroup>
 

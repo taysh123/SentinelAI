@@ -17,6 +17,10 @@ public sealed record AlertDto(
     string? SourceIp,
     string? SourceUser,
     DateTimeOffset CreatedAt,
-    // Phase 5A: AI enrichment — null when AI mode is OFF or not yet fetched
-    string?   AiExplanation = null,
-    string[]? AiNextSteps   = null);
+    // Phase 5B: AI analysis — all null when AI mode is OFF or not yet fetched.
+    // Populated only on single-alert GET, never on the list or realtime stream.
+    string?   AiExplanation        = null,
+    string?   AiRiskAssessment     = null,
+    string?   AiMitreMapping       = null,
+    string[]? AiRecommendedActions = null,
+    string[]? AiInvestigationSteps = null);

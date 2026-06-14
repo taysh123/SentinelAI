@@ -51,14 +51,18 @@ public sealed class AlertsController(
             alert.MitreTechniques,
             alert.SourceIp,
             alert.SourceUser,
-            alert.ThreatScore);
+            alert.ThreatScore,
+            alert.DeduplicatedCount);
 
         var explanation = await aiAnalysis.ExplainAlertAsync(ctx, ct);
 
         var enriched = alert with
         {
-            AiExplanation = explanation?.Summary,
-            AiNextSteps   = explanation?.NextSteps,
+            AiExplanation        = explanation?.Summary,
+            AiRiskAssessment     = explanation?.RiskAssessment,
+            AiMitreMapping       = explanation?.MitreMapping,
+            AiRecommendedActions = explanation?.RecommendedActions,
+            AiInvestigationSteps = explanation?.InvestigationSteps,
         };
 
         return Ok(enriched);

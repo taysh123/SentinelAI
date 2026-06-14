@@ -89,7 +89,7 @@ public sealed class AuthServiceTests
     {
         var user = User.Create("u@x.com", "hash", null, "analyst");
         var storedToken = RefreshToken.Create(
-            user.Id, "stored-hash", DateTime.UtcNow.AddDays(7));
+            user.Id, "stored-hash", Guid.NewGuid(), DateTime.UtcNow.AddDays(7));
 
         _refreshTokens.GetByHashAsync(Arg.Any<string>()).Returns(storedToken);
         _users.GetByIdAsync(user.Id).Returns(user);
@@ -110,7 +110,7 @@ public sealed class AuthServiceTests
     [Fact]
     public async Task RefreshAsync_WithRevokedToken_ThrowsUnauthorized()
     {
-        var token = RefreshToken.Create(Guid.NewGuid(), "hash", DateTime.UtcNow.AddDays(1));
+        var token = RefreshToken.Create(Guid.NewGuid(), "hash", Guid.NewGuid(), DateTime.UtcNow.AddDays(1));
         token.Revoke();
         _refreshTokens.GetByHashAsync(Arg.Any<string>()).Returns(token);
 
@@ -122,7 +122,7 @@ public sealed class AuthServiceTests
     [Fact]
     public async Task RefreshAsync_WithExpiredToken_ThrowsUnauthorized()
     {
-        var token = RefreshToken.Create(Guid.NewGuid(), "hash", DateTime.UtcNow.AddDays(-1));
+        var token = RefreshToken.Create(Guid.NewGuid(), "hash", Guid.NewGuid(), DateTime.UtcNow.AddDays(-1));
         _refreshTokens.GetByHashAsync(Arg.Any<string>()).Returns(token);
 
         var act = () => _sut.RefreshAsync("raw", null, null);
@@ -146,7 +146,7 @@ public sealed class AuthServiceTests
     public async Task LogoutAsync_WithValidToken_RevokesIt()
     {
         var userId = Guid.NewGuid();
-        var token = RefreshToken.Create(userId, "hash", DateTime.UtcNow.AddDays(1));
+        var token = RefreshToken.Create(userId, "hash", Guid.NewGuid(), DateTime.UtcNow.AddDays(1));
         _refreshTokens.GetByHashAsync(Arg.Any<string>()).Returns(token);
 
         await _sut.LogoutAsync(userId, "any-raw");

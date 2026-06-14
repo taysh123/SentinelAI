@@ -23,7 +23,7 @@ export const alertsApi = {
 
   getSummary: () => request<AlertSummary>("/api/v1/alerts/summary"),
 
-  // Returns AI-enriched alert when AI mode is ON; aiExplanation/aiNextSteps are null otherwise.
+  // Returns AI-enriched alert when AI mode is ON; AI analysis fields are null otherwise.
   getById: (id: string) => request<Alert>(`/api/v1/alerts/${id}`),
 
   updateStatus: (id: string, status: string) =>
