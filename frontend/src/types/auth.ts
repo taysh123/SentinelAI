@@ -10,6 +10,10 @@ export interface LoginRequest {
   password: string;
 }
 
+export interface GoogleSignInRequest {
+  credential: string;
+}
+
 export interface LoginResponse {
   accessToken: string;
   refreshToken: string;

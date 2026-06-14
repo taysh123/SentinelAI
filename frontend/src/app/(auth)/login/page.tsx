@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Shield, Sparkles } from "lucide-react";
 import { authApi } from "@/lib/api/auth";
 import { useAuthStore } from "@/lib/stores/authStore";
+import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 
 // Demo credentials are configurable but default to the seeded demo analyst account.
 // These are intentionally public — this is a portfolio demo, not a production deployment.
@@ -12,6 +13,9 @@ const DEMO_EMAIL =
   process.env.NEXT_PUBLIC_DEMO_EMAIL ?? "admin@sentinelai.local";
 const DEMO_PASSWORD =
   process.env.NEXT_PUBLIC_DEMO_PASSWORD ?? "SentinelAdmin123!";
+
+// Google sign-in is optional: shown only when the deployer configures a Client ID.
+const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 
 export default function LoginPage() {
   const router = useRouter();
@@ -51,6 +55,20 @@ export default function LoginPage() {
       setError("Demo sign-in failed — is the backend running?");
     } finally {
       setDemoLoading(false);
+    }
+  }
+
+  async function handleGoogle(credential: string) {
+    setError(null);
+    setLoading(true);
+    try {
+      const res = await authApi.google(credential);
+      setAuth(res.user, res.accessToken, res.refreshToken);
+      router.replace("/dashboard");
+    } catch {
+      setError("Google sign-in failed. Please try again.");
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -130,6 +148,17 @@ export default function LoginPage() {
         <Sparkles className="h-4 w-4" aria-hidden />
         {demoLoading ? "Loading demo…" : "Sign in as demo analyst"}
       </button>
+
+      {/* Continue with Google — only shown when configured; first sign-in auto-creates a user */}
+      {GOOGLE_CLIENT_ID && (
+        <div className="flex justify-center">
+          <GoogleSignInButton
+            clientId={GOOGLE_CLIENT_ID}
+            onCredential={handleGoogle}
+            disabled={busy}
+          />
+        </div>
+      )}
 
       {/* Demo credentials hint for manual sign-in */}
       <div className="rounded-md border border-border bg-surface/50 px-3 py-2.5 text-center text-xs text-muted-foreground">
