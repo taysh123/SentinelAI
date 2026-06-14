@@ -262,14 +262,16 @@ INSERT INTO mitre_techniques (technique_id, name, tactic, detectability_score) V
     ('T1530',     'Data from Cloud Storage',        'collection',           45);
 
 -- ============================================================
--- DEFAULT ADMIN USER (development only — change password immediately)
--- Password: SentinelAdmin123! (bcrypt hash)
+-- DEFAULT ADMIN / DEMO USER (development & demo only — change password in production)
+-- Password: SentinelAdmin123!
+-- The hash is computed at init time via pgcrypto (enabled above) so a fresh container
+-- always seeds a working credential — no stale/precomputed hash to drift out of sync.
 -- ============================================================
 
 INSERT INTO users (email, password_hash, full_name, role)
 VALUES (
     'admin@sentinelai.local',
-    '$2a$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LeUXSCq3rl.E1zHBu',
+    crypt('SentinelAdmin123!', gen_salt('bf', 12)),
     'Platform Administrator',
     'admin'
 );
