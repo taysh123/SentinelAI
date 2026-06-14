@@ -62,7 +62,7 @@ export function Sidebar() {
 
       {/* Footer */}
       <div className="px-4 py-3 border-t border-border">
-        <p className="text-[11px] text-muted-foreground font-mono">v0.1.0-alpha</p>
+        <p className="text-[11px] text-muted-foreground font-mono">v0.8.0</p>
       </div>
     </aside>
   );

@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import type { Alert } from "@/types";
 import { SeverityBadge, StatusBadge } from "@/components/ui/badge";
 import { AlertAiPanel } from "@/components/ai/AlertAiPanel";
 import { alertsApi } from "@/lib/api/alerts";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { incidentsApi } from "@/lib/api/incidents";
+import { ChevronDown, ChevronRight, FileWarning } from "lucide-react";
 
 interface AlertRowProps {
   alert: Alert;
@@ -27,9 +29,27 @@ function formatAge(iso: string): string {
 }
 
 export function AlertRow({ alert }: AlertRowProps) {
+  const router                        = useRouter();
   const [expanded, setExpanded]       = useState(false);
   const [enriched, setEnriched]       = useState<Alert | null>(null);
   const [loadingAi, setLoadingAi]     = useState(false);
+  const [creatingIncident, setCreatingIncident] = useState(false);
+
+  async function handleCreateIncident(e: React.MouseEvent) {
+    e.stopPropagation();
+    setCreatingIncident(true);
+    try {
+      const incident = await incidentsApi.create({
+        title: alert.title,
+        description: alert.description,
+        severity: alert.severity,
+        alertIds: [alert.id],
+      });
+      router.push(`/incidents/${incident.id}`);
+    } catch {
+      setCreatingIncident(false);
+    }
+  }
 
   async function handleToggle() {
     if (expanded) {
@@ -110,6 +130,19 @@ export function AlertRow({ alert }: AlertRowProps) {
           ) : (
             <AlertAiPanel alert={displayAlert} />
           )}
+
+          {/* Group this alert into a new incident */}
+          <div className="flex justify-end pt-1">
+            <button
+              type="button"
+              onClick={handleCreateIncident}
+              disabled={creatingIncident}
+              className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-cyan-DEFAULT/40 hover:text-cyan-DEFAULT disabled:opacity-50"
+            >
+              <FileWarning className="h-3.5 w-3.5" />
+              {creatingIncident ? "Creating incident…" : "Create incident"}
+            </button>
+          </div>
         </div>
       )}
     </div>
