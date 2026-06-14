@@ -1,6 +1,7 @@
 import { Sidebar }            from "@/components/layout/Sidebar";
 import { TopNav }              from "@/components/layout/TopNav";
 import { AlertHubProvider }    from "@/components/providers/AlertHubProvider";
+import { IncidentHubProvider } from "@/components/providers/IncidentHubProvider";
 import { AuthGuard }           from "@/components/providers/AuthGuard";
 import { SettingsProvider }    from "@/components/providers/SettingsProvider";
 
@@ -9,6 +10,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     <AuthGuard>
       <SettingsProvider>
         <AlertHubProvider>
+          <IncidentHubProvider>
           <div className="flex h-screen overflow-hidden bg-background">
             <Sidebar />
             <div className="flex flex-1 flex-col overflow-hidden">
@@ -18,6 +20,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               </main>
             </div>
           </div>
+          </IncidentHubProvider>
         </AlertHubProvider>
       </SettingsProvider>
     </AuthGuard>
