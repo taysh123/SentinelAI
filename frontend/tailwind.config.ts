@@ -26,11 +26,14 @@ const config: Config = {
           low:      "#00C853",
           info:     "#00D4FF",
         },
-        // Brand cyan
+        // Brand cyan. The flat "cyan-DEFAULT" alias makes the `*-cyan-DEFAULT` utility classes
+        // used across the app valid (Tailwind v3 does not emit a `-DEFAULT` suffix for the nested
+        // DEFAULT key), restoring the brand accent everywhere.
         cyan: {
           DEFAULT: "#00D4FF",
           dim:     "#0099BB",
         },
+        "cyan-DEFAULT": "#00D4FF",
       },
       fontFamily: {
         sans: ["var(--font-inter)", "system-ui", "sans-serif"],

@@ -56,13 +56,14 @@ export function GoogleSignInButton({ clientId, onCredential, disabled }: GoogleS
       shape: "rectangular",
       width: 320,
       logo_alignment: "left",
+      locale: "en",
     });
   }, [scriptReady, clientId]);
 
   return (
     <>
       <Script
-        src="https://accounts.google.com/gsi/client"
+        src="https://accounts.google.com/gsi/client?hl=en"
         strategy="afterInteractive"
         onLoad={() => setScriptReady(true)}
       />
