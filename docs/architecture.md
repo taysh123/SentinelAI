@@ -6,6 +6,34 @@ SentinelAI is a production-grade, AI-powered Security Operations Center (SOC) pl
 
 The system monitors security events from distributed endpoint agents, normalizes and routes events through a queue-based pipeline, evaluates them against a multi-tier detection engine, scores resulting alerts using a composite threat model, and delivers alerts to SOC analysts via realtime streaming.
 
+```mermaid
+flowchart LR
+    A[Endpoint Agent<br/>HMAC-signed NDJSON] -->|POST /events| ING[Ingestion<br/>validate + normalize]
+    ING --> MQ{{RabbitMQ<br/>MassTransit}}
+    MQ --> DET[Detection<br/>4 detectors]
+    DET --> SCO[Threat Scoring<br/>+ MITRE ATT&CK]
+    SCO --> ALR[Alerts<br/>persist + dedup]
+    ALR --> MQ
+    MQ --> HUB[(SignalR<br/>AlertHub / IncidentHub)]
+    HUB --> UI[Next.js SOC Dashboard]
+
+    DET <-->|window state| REDIS[(Redis)]
+    HUB <-->|backplane| REDIS
+    ALR --> PG[(PostgreSQL)]
+    ING --> PG
+    INC[Incidents] --> PG
+    UI -->|REST| API[ASP.NET Core API]
+    API --> INC
+    API --> AI[AiAnalysis<br/>mock · user-keyed later]
+    API --> AUTH[Auth<br/>RS256 JWT · Google OIDC]
+
+    classDef store fill:#0b3d4d,stroke:#22d3ee,color:#e6edf3;
+    class REDIS,PG store;
+```
+
+> A rendered, higher-fidelity version is in
+> [`docs/portfolio/screenshots/github/11-architecture-overview.png`](portfolio/screenshots/github/11-architecture-overview.png).
+
 ---
 
 ## Architecture Principles

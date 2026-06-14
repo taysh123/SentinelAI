@@ -11,6 +11,22 @@ pipeline, and an optional AI analysis mode.
 
 ---
 
+## Screenshots
+
+| SOC Dashboard | AI Alert Analysis |
+|---|---|
+| ![Dashboard](docs/portfolio/screenshots/github/04-dashboard.png) | ![AI Analysis](docs/portfolio/screenshots/github/06-ai-analysis.png) |
+| **Incident Kanban** | **Incident Detail** |
+| ![Incidents](docs/portfolio/screenshots/github/08-incident-kanban.png) | ![Incident Detail](docs/portfolio/screenshots/github/09-incident-detail.png) |
+| **Live Alerts** | **Login (demo · password · Google)** |
+| ![Live Alerts](docs/portfolio/screenshots/github/05-live-alerts.png) | ![Login](docs/portfolio/screenshots/github/01-login.png) |
+
+![Architecture](docs/portfolio/screenshots/github/11-architecture-overview.png)
+
+More in [`docs/portfolio/`](docs/portfolio/README.md) (full walkthrough + GitHub/portfolio/case-study sets).
+
+---
+
 ## Run it in one step (Windows)
 
 The only requirement is **Docker Desktop**. No .NET SDK, Node, or OpenSSL needed.
