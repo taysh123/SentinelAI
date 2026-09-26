@@ -1,4 +1,4 @@
-# SentinelAI — Database Schema Proposal
+# Aegis — Database Schema Proposal
 
 ## PostgreSQL Schema
 

@@ -138,6 +138,18 @@ CREATE TABLE security_events_2026_07 PARTITION OF security_events
 CREATE TABLE security_events_2026_08 PARTITION OF security_events
     FOR VALUES FROM ('2026-08-01') TO ('2026-09-01');
 
+CREATE TABLE security_events_2026_09 PARTITION OF security_events
+    FOR VALUES FROM ('2026-09-01') TO ('2026-10-01');
+
+CREATE TABLE security_events_2026_10 PARTITION OF security_events
+    FOR VALUES FROM ('2026-10-01') TO ('2026-11-01');
+
+CREATE TABLE security_events_2026_11 PARTITION OF security_events
+    FOR VALUES FROM ('2026-11-01') TO ('2026-12-01');
+
+CREATE TABLE security_events_2026_12 PARTITION OF security_events
+    FOR VALUES FROM ('2026-12-01') TO ('2027-01-01');
+
 CREATE INDEX idx_events_agent_time  ON security_events(agent_id, occurred_at DESC);
 CREATE INDEX idx_events_type_time   ON security_events(event_type, occurred_at DESC);
 CREATE INDEX idx_events_severity    ON security_events(severity DESC, occurred_at DESC);
@@ -267,15 +279,15 @@ INSERT INTO mitre_techniques (technique_id, name, tactic, detectability_score) V
 
 -- ============================================================
 -- DEFAULT ADMIN / DEMO USER (development & demo only — change password in production)
--- Password: SentinelAdmin123!
+-- Password: AegisAdmin123!
 -- The hash is computed at init time via pgcrypto (enabled above) so a fresh container
 -- always seeds a working credential — no stale/precomputed hash to drift out of sync.
 -- ============================================================
 
 INSERT INTO users (email, password_hash, full_name, role)
 VALUES (
-    'admin@sentinelai.local',
-    crypt('SentinelAdmin123!', gen_salt('bf', 12)),
+    'admin@aegis.local',
+    crypt('AegisAdmin123!', gen_salt('bf', 12)),
     'Platform Administrator',
     'admin'
 );

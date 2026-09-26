@@ -17,8 +17,8 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    template: "%s | SentinelAI",
-    default: "SentinelAI — Security Operations Center",
+    template: "%s | Aegis",
+    default: "Aegis — Security Operations Center",
   },
   description: "AI-powered security operations platform",
 };

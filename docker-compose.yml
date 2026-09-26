@@ -2,7 +2,7 @@ services:
   # ── PostgreSQL ────────────────────────────────────────────────────────────
   postgres:
     image: postgres:16-alpine
-    container_name: sentinelai-postgres
+    container_name: aegis-postgres
     environment:
       POSTGRES_DB: sentinelai
       POSTGRES_USER: sentinel
@@ -20,12 +20,12 @@ services:
       start_period: 15s
     restart: unless-stopped
     networks:
-      - sentinelai-net
+      - aegis-net
 
   # ── Redis ─────────────────────────────────────────────────────────────────
   redis:
     image: redis:7-alpine
-    container_name: sentinelai-redis
+    container_name: aegis-redis
     command: >
       redis-server
       --requirepass ${REDIS_PASSWORD}
@@ -44,12 +44,12 @@ services:
       retries: 5
     restart: unless-stopped
     networks:
-      - sentinelai-net
+      - aegis-net
 
   # ── RabbitMQ ──────────────────────────────────────────────────────────────
   rabbitmq:
     image: rabbitmq:3.13-management-alpine
-    container_name: sentinelai-rabbitmq
+    container_name: aegis-rabbitmq
     environment:
       RABBITMQ_DEFAULT_USER: sentinel
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
@@ -67,14 +67,14 @@ services:
       start_period: 30s
     restart: unless-stopped
     networks:
-      - sentinelai-net
+      - aegis-net
 
   # ── API (app profile — requires built Dockerfile) ─────────────────────────
   api:
     build:
       context: .
       dockerfile: infra/docker/api.Dockerfile
-    container_name: sentinelai-api
+    container_name: aegis-api
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: http://+:8080
@@ -103,7 +103,7 @@ services:
       start_period: 30s
     restart: unless-stopped
     networks:
-      - sentinelai-net
+      - aegis-net
     profiles:
       - app
 
@@ -115,7 +115,7 @@ services:
       args:
         # NEXT_PUBLIC_* are baked at build time, so the Client ID must be a build arg.
         NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-${GOOGLE_CLIENT_ID:-}}
-    container_name: sentinelai-frontend
+    container_name: aegis-frontend
     environment:
       NEXT_PUBLIC_API_URL: http://localhost:5000
     ports:
@@ -124,7 +124,7 @@ services:
       - api
     restart: unless-stopped
     networks:
-      - sentinelai-net
+      - aegis-net
     profiles:
       - app
 
@@ -134,5 +134,5 @@ volumes:
   rabbitmq-data:
 
 networks:
-  sentinelai-net:
+  aegis-net:
     driver: bridge

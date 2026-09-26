@@ -1,4 +1,4 @@
-# SentinelAI
+# Aegis
 
 **AI-powered Security Operations Center (SOC) platform** — modeled after CrowdStrike, Splunk,
 Microsoft Sentinel, and Datadog Security. A modular-monolith ASP.NET Core backend with a
@@ -8,6 +8,13 @@ pipeline, and an optional AI analysis mode.
 > Free to run by default. AI analysis is an **optional** mode that uses a built-in mock
 > provider — no API key, no external calls, no cost. (A future real provider would require a
 > **user-supplied** key; the platform never ships paid keys.)
+
+> **Naming note:** this project was renamed from **SentinelAI** to **Aegis**. A few internal,
+> non-user-facing identifiers still say `SentinelAI`/`sentinelai` — C# namespaces and project
+> files (e.g. `SentinelAI.Api`, `SentinelAI.Modules`), the Postgres database name, and the JWT
+> issuer/audience values. These are kept intentionally for backwards compatibility (renaming them
+> would touch 100+ source files and risk breaking token validation and local dev setups) and are
+> called out inline below wherever they appear.
 
 ---
 
@@ -36,17 +43,17 @@ The only requirement is **Docker Desktop**. No .NET SDK, Node, or OpenSSL needed
 3. Wait for the build to finish — your browser opens to the dashboard automatically.
 4. Click **“Sign in as demo analyst.”**
 
-> Tip: run `./scripts/Create-Shortcut.ps1` once to drop a **SentinelAI** shortcut on your
+> Tip: run `./scripts/Create-Shortcut.ps1` once to drop an **Aegis** shortcut on your
 > Desktop, so it launches like an installed app.
 
 ### Three ways to sign in
 
-SentinelAI is a closed SOC platform — there is **no public registration page**. You sign in via:
+Aegis is a closed SOC platform — there is **no public registration page**. You sign in via:
 
 1. **Sign in as demo analyst** — one click, no typing (uses the seeded demo account).
 2. **Email + password** — for provisioned users.
 3. **Continue with Google** *(optional)* — acts as **signup + login**: the first Google sign-in
-   auto-creates your SentinelAI user; later sign-ins log you back in. Shown only when configured
+   auto-creates your Aegis user; later sign-ins log you back in. Shown only when configured
    (see below).
 
 `start.ps1` is idempotent: it creates `.env` with strong random passwords, generates the RS256
@@ -57,7 +64,7 @@ images and can take a few minutes; later runs are fast.
 
 | Email | Password |
 |-------|----------|
-| `admin@sentinelai.local` | `SentinelAdmin123!` |
+| `admin@aegis.local` | `AegisAdmin123!` |
 
 **Stop the stack:**
 
@@ -132,7 +139,7 @@ feature as unavailable; everything else works unchanged.
 **How it works:** the browser gets a Google ID token via Google Identity Services and POSTs it to
 `POST /api/v1/auth/google`. The API verifies the token (signature, issuer, expiry, and audience =
 your Client ID), requires a verified email, then **creates the user on first sign-in** or loads
-the existing one, and issues the same SentinelAI JWT + refresh tokens as a normal login. New users
+the existing one, and issues the same Aegis JWT + refresh tokens as a normal login. New users
 get the `analyst` role (configurable via `Google__DefaultRole`).
 
 **Setup (5 minutes):**
@@ -171,7 +178,7 @@ Prerequisites: Docker Desktop, .NET SDK 10, Node.js 22+, npm 10+.
 docker compose up -d
 
 # 2. API  (http://localhost:5004)
-cd src/SentinelAI.Api
+cd src/SentinelAI.Api    # folder name kept as "SentinelAI.Api" — see naming note above
 dotnet run --launch-profile http
 
 # 3. Frontend  (http://localhost:3000)
@@ -187,7 +194,7 @@ The dev frontend reads `NEXT_PUBLIC_API_URL` from `frontend/.env.local` (default
 
 | Resource | Value |
 |---|---|
-| Postgres | `localhost:5433` · db `sentinelai` · user `sentinel` |
+| Postgres | `localhost:5433` · db `sentinelai` · user `sentinel` *(legacy internal names, see naming note above)* |
 | Redis | `localhost:6379` |
 | RabbitMQ | `localhost:5672` · UI `15672` · user `sentinel` |
 | Dev agent ID | `deadbeef-dead-beef-dead-beefdeadbeef` |
@@ -195,7 +202,7 @@ The dev frontend reads `NEXT_PUBLIC_API_URL` from `frontend/.env.local` (default
 ### Tests & build checks
 
 ```powershell
-dotnet build src/SentinelAI.Api/SentinelAI.Api.csproj   # backend
+dotnet build src/SentinelAI.Api/SentinelAI.Api.csproj   # backend — project name kept as "SentinelAI.*"
 dotnet test  src/SentinelAI.Tests/SentinelAI.Tests.csproj
 cd frontend; npx tsc --noEmit; npm run build            # frontend
 ```
@@ -203,7 +210,7 @@ cd frontend; npx tsc --noEmit; npm run build            # frontend
 ### Build a release package
 
 ```powershell
-./scripts/build-release.ps1            # → dist/SentinelAI-v0.6.0.zip
+./scripts/build-release.ps1            # → dist/Aegis-v0.6.0.zip
 ```
 
 Produces a downloadable zip (source + compose + scripts + infra + docs, excluding
@@ -224,7 +231,7 @@ Incidents, ThreatScoring, AiAnalysis). See `docs/` for the full design:
 - `docs/proposals/` — database schema, API structure, event lifecycle
 
 ```
-SentinelAI/
+Aegis/
 ├── scripts/         # start.bat / start.ps1 / stop.ps1 / build-release.ps1 / attack sim
 ├── src/             # ASP.NET Core API + bounded-context modules + tests
 ├── frontend/        # Next.js 15 App Router dashboard
@@ -243,3 +250,12 @@ SentinelAI/
 
 See `.env.example` for all variables. The seeded demo password is for local/demo use only —
 change it for any real deployment.
+
+**Why the demo credentials can't leak into production by accident:** `admin@aegis.local` /
+`AegisAdmin123!` are only ever created by `infra/postgres/init.sql`, and Postgres's own Docker
+entrypoint only executes files under `docker-entrypoint-initdb.d/` the **first time a data
+volume is initialized** — it never re-runs against an existing database. A managed cloud Postgres
+(Railway, RDS, etc.) never auto-runs this script at all; the only way it reaches a real database
+is if someone deliberately pipes it in by hand (see `docs/deployment/RAILWAY.md`), and that guide's
+go-live checklist explicitly requires rotating the seeded password as the very next step. There is
+no code path that promotes this seed data to a live deployment automatically.

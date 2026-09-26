@@ -1,4 +1,4 @@
-# SentinelAI — Case Study (Recruiter-friendly)
+# Aegis — Case Study (Recruiter-friendly)
 
 **In one sentence:** I built a working, AI-powered cybersecurity operations platform — the kind of
 tool a company's security team uses to detect and respond to attacks — end to end.

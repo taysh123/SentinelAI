@@ -1,5 +1,5 @@
 @echo off
-REM Double-click stopper for SentinelAI (Windows). Stops containers; keeps data.
+REM Double-click stopper for Aegis (Windows). Stops containers; keeps data.
 REM To also wipe all data, run:  powershell -File scripts\stop.ps1 -Volumes
 setlocal
 cd /d "%~dp0.."

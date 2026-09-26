@@ -1,8 +1,8 @@
-# SentinelAI — Module Ownership Definitions
+# Aegis — Module Ownership Definitions
 
 ## Purpose
 
-This document defines clear ownership for every table, queue, Redis key pattern, API route, service class, and SignalR hub in SentinelAI. When making changes, consult this document to identify which bounded context owns the target resource and read only that context's files.
+This document defines clear ownership for every table, queue, Redis key pattern, API route, service class, and SignalR hub in Aegis. When making changes, consult this document to identify which bounded context owns the target resource and read only that context's files.
 
 ---
 

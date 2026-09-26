@@ -1,4 +1,4 @@
-# SentinelAI — API Structure Proposal
+# Aegis — API Structure Proposal
 
 ## Conventions
 
@@ -28,7 +28,7 @@
   "user": { "id": "uuid", "email": "...", "fullName": "...", "role": "analyst" }
 }
 ```
-Sets `HttpOnly; Secure; SameSite=Strict` cookie: `sentinelai_refresh`
+Sets `HttpOnly; Secure; SameSite=Strict` cookie: `aegis_refresh`
 
 **Response 401**: Invalid credentials
 **Response 429**: Rate limited (10 req/min per IP)

@@ -1,9 +1,9 @@
-# SentinelAI — Deployment Plan (Vercel frontend + backend hosting)
+# Aegis — Deployment Plan (Vercel frontend + backend hosting)
 
 > **Status: planning only.** This document describes *how* to deploy. No infrastructure has been
 > provisioned and no deploy has been run. Apply it when ready.
 
-SentinelAI is split into two independently deployable units:
+Aegis is split into two independently deployable units:
 
 - **Frontend** — Next.js 15 app (`frontend/`) → **Vercel**.
 - **Backend** — ASP.NET Core API + PostgreSQL + Redis + RabbitMQ → a **container host** with

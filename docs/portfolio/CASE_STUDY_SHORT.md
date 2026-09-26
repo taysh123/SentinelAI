@@ -1,4 +1,4 @@
-# SentinelAI — Case Study (Short)
+# Aegis — Case Study (Short)
 
 > AI-powered **Security Operations Center (SOC)** platform — built end-to-end. Event-driven
 > detection pipeline → real-time dashboard → optional AI alert analysis → incident management.

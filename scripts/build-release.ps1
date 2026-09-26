@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-    Builds a versioned, distributable zip of SentinelAI for a GitHub Release.
+    Builds a versioned, distributable zip of Aegis for a GitHub Release.
 
 .DESCRIPTION
-    Produces dist\SentinelAI-<version>.zip containing everything a user needs to run the
+    Produces dist\Aegis-<version>.zip containing everything a user needs to run the
     project (source, compose, scripts, infra, docs, README) and nothing they don't
     (node_modules, build output, git history, secrets). The resulting zip is the
     downloadable asset: unzip, then run scripts\start.bat.
@@ -25,8 +25,8 @@ $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
 $distDir = Join-Path $root 'dist'
-$stage   = Join-Path $env:TEMP ("sentinelai-release-" + [guid]::NewGuid().ToString('N'))
-$zipPath = Join-Path $distDir "SentinelAI-$Version.zip"
+$stage   = Join-Path $env:TEMP ("aegis-release-" + [guid]::NewGuid().ToString('N'))
+$zipPath = Join-Path $distDir "Aegis-$Version.zip"
 
 New-Item -ItemType Directory -Force $distDir | Out-Null
 New-Item -ItemType Directory -Force $stage   | Out-Null

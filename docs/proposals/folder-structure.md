@@ -1,4 +1,4 @@
-# SentinelAI — Proposed Folder Structure
+# Aegis — Proposed Folder Structure
 
 ## Full Directory Tree
 

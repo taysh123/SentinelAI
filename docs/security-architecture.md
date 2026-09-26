@@ -1,8 +1,8 @@
-# SentinelAI — Security Architecture
+# Aegis — Security Architecture
 
 ## Threat Model Summary
 
-SentinelAI is a security-critical platform. A compromise of SentinelAI itself would allow an attacker to:
+Aegis is a security-critical platform. A compromise of Aegis itself would allow an attacker to:
 - Suppress or forge security alerts
 - Enumerate the monitored infrastructure topology
 - Intercept agent communications

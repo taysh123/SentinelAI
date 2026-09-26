@@ -1,4 +1,4 @@
-// SentinelAI portfolio screenshot capture.
+// Aegis portfolio screenshot capture.
 // Drives the *installed* Chrome (no browser download). Requires the dev stack running:
 //   API  http://localhost:5004   Frontend  http://localhost:3000
 // Usage: node capture.mjs [investigatingIncidentId]
@@ -20,7 +20,7 @@ const SETS = [
   { name: "case-study", width: 1440, height: 1000, dsf: 2, fullPage: true  },
 ];
 
-const DEMO = { email: "admin@sentinelai.local", password: "SentinelAdmin123!" };
+const DEMO = { email: "admin@aegis.local", password: "AegisAdmin123!" };
 
 async function getToken(request) {
   const res = await request.post(`${API}/api/v1/auth/login`, { data: DEMO });
@@ -73,7 +73,7 @@ async function run() {
     const incidentId = cliIncident || (await findInvestigatingIncident(context.request, token));
 
     // 1) Login page (all three sign-in options)
-    await page.goto(`${APP}/login`, { waitUntil: "networkidle" });
+    await page.goto(`${APP}/login`, { waitUntil: "load" });
     await page.getByRole("button", { name: /demo analyst/i }).waitFor({ timeout: 15000 });
     await page.waitForTimeout(1500); // let the Google button iframe render
     const authCard = page.locator("div.space-y-6").first();
@@ -90,7 +90,7 @@ async function run() {
     await shoot(page, set, "10-realtime-updates");
 
     // 3) Live alerts
-    await page.goto(`${APP}/alerts`, { waitUntil: "networkidle" });
+    await page.goto(`${APP}/alerts`, { waitUntil: "load" });
     await page.waitForTimeout(2500);
     await shoot(page, set, "05-live-alerts");
     // expand the first alert -> AI analysis panel (AI mode is on via seed)
@@ -102,19 +102,19 @@ async function run() {
     await shoot(page, set, "06-ai-analysis");
 
     // 4) Settings / AI mode
-    await page.goto(`${APP}/settings`, { waitUntil: "networkidle" });
+    await page.goto(`${APP}/settings`, { waitUntil: "load" });
     await page.waitForTimeout(1500);
     await shoot(page, set, "07-settings-ai-mode");
 
     // 5) Incident Kanban board
-    await page.goto(`${APP}/incidents`, { waitUntil: "networkidle" });
+    await page.goto(`${APP}/incidents`, { waitUntil: "load" });
     await page.getByText(/Investigating/i).first().waitFor({ timeout: 12000 });
     await page.waitForTimeout(2000);
     await shoot(page, set, "08-incident-kanban");
 
     // 6) Incident detail
     if (incidentId) {
-      await page.goto(`${APP}/incidents/${incidentId}`, { waitUntil: "networkidle" });
+      await page.goto(`${APP}/incidents/${incidentId}`, { waitUntil: "load" });
       await page.getByText(/Timeline/i).first().waitFor({ timeout: 12000 });
       await page.waitForTimeout(1500);
       await shoot(page, set, "09-incident-detail");
@@ -123,7 +123,7 @@ async function run() {
     }
 
     // 7) Architecture overview (offline HTML diagram)
-    await page.goto(ARCH, { waitUntil: "networkidle" });
+    await page.goto(ARCH, { waitUntil: "load" });
     await page.waitForTimeout(400);
     await shoot(page, set, "11-architecture-overview");
 

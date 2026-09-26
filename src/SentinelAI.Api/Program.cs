@@ -24,7 +24,7 @@ Log.Logger = new LoggerConfiguration()
 
 try
 {
-    Log.Information("Starting SentinelAI API");
+    Log.Information("Starting Aegis API");
 
     var builder = WebApplication.CreateBuilder(args);
 
@@ -206,7 +206,7 @@ try
 }
 catch (Exception ex) when (ex is not HostAbortedException)
 {
-    Log.Fatal(ex, "SentinelAI API terminated unexpectedly");
+    Log.Fatal(ex, "Aegis API terminated unexpectedly");
     return 1;
 }
 finally

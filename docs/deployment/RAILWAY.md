@@ -1,4 +1,4 @@
-# SentinelAI — Go-Live on Railway (backend) + Vercel (frontend)
+# Aegis — Go-Live on Railway (backend) + Vercel (frontend)
 
 Concrete go-live steps for the recommended path. See `docs/DEPLOYMENT.md` for the host comparison.
 **Nothing here has been executed** — every step needs your accounts/credentials. Actions that
@@ -68,7 +68,7 @@ CloudAMQP. The frontend stays on Vercel.
    Then **rotate the seeded demo admin password** (the `init.sql` default is for local/demo only):
    ```sql
    UPDATE users SET password_hash = crypt('<a-strong-password>', gen_salt('bf',12))
-   WHERE email = 'admin@sentinelai.local';
+   WHERE email = 'admin@aegis.local';
    ```
 8. Deploy. Confirm `GET https://<api>.up.railway.app/health` returns `Healthy`. Note the API URL.
 

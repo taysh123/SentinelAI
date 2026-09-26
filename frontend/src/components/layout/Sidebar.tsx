@@ -32,7 +32,7 @@ export function Sidebar() {
       {/* Logo */}
       <div className="flex items-center gap-2.5 px-5 py-4 border-b border-border">
         <Shield className="w-6 h-6 text-cyan-DEFAULT shrink-0" />
-        <span className="font-bold text-sm tracking-wide">SentinelAI</span>
+        <span className="font-bold text-sm tracking-wide">Aegis</span>
       </div>
 
       {/* Nav */}

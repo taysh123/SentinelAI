@@ -1,4 +1,4 @@
-# SentinelAI — Event Lifecycle
+# Aegis — Event Lifecycle
 
 ## Overview
 

@@ -1,4 +1,4 @@
-# SentinelAI — Threat Scoring Design
+# Aegis — Threat Scoring Design
 
 ## Purpose
 

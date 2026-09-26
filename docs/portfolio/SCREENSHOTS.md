@@ -1,6 +1,6 @@
-# SentinelAI — Screenshot Index
+# Aegis — Screenshot Index
 
-Captured from the live application (v0.8.0) with realistic demo data. Each screen is provided in
+Captured from the live application (v0.8.1, Aegis rebrand) with realistic demo data. Each screen is provided in
 three sets:
 
 | Set | Folder | Size | Best for |

@@ -1,4 +1,4 @@
-# SentinelAI — 15-Minute Demo Script
+# Aegis — 15-Minute Demo Script
 
 A deeper, narrated walkthrough that shows the *pipeline*, the *realtime*, the *AI*, the *incident
 workflow*, and the *engineering* behind it. Pairs well with `docs/architecture.md`.
@@ -6,7 +6,7 @@ workflow*, and the *engineering* behind it. Pairs well with `docs/architecture.m
 **Setup:** `./scripts/start.ps1`; second terminal ready for `./scripts/Invoke-AttackSimulation.ps1`.
 
 ## 0. Framing (1 min)
-"SentinelAI ingests security events from endpoint agents, detects threats, scores them against
+"Aegis ingests security events from endpoint agents, detects threats, scores them against
 MITRE ATT&CK, and streams alerts to analysts in real time — with optional AI explanations and full
 incident management. It's a modular monolith (8 bounded contexts) designed to split into services
 later without a rewrite."

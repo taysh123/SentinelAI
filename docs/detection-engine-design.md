@@ -1,8 +1,8 @@
-# SentinelAI — Detection Engine Design
+# Aegis — Detection Engine Design
 
 ## Overview
 
-The Detection Engine is the core analytical component of SentinelAI. It evaluates normalized security events against a library of detection rules, maintains stateful sliding window counters in Redis, and generates alert signals when rule conditions are met.
+The Detection Engine is the core analytical component of Aegis. It evaluates normalized security events against a library of detection rules, maintains stateful sliding window counters in Redis, and generates alert signals when rule conditions are met.
 
 The engine is implemented as the `Detection` bounded context and follows the principle: **detectors are isolated, the engine orchestrates.**
 

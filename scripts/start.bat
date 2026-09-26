@@ -1,5 +1,5 @@
 @echo off
-REM Double-click launcher for SentinelAI (Windows).
+REM Double-click launcher for Aegis (Windows).
 REM Runs scripts\start.ps1 with an execution-policy bypass so no setup is required.
 setlocal
 cd /d "%~dp0.."

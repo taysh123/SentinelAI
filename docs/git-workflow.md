@@ -1,4 +1,4 @@
-# SentinelAI — Git Workflow
+# Aegis — Git Workflow
 
 ## Branch Strategy
 

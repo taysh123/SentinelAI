@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    /* Force dark-only — SentinelAI has no light mode */
+    /* Force dark-only — Aegis has no light mode */
     --background:          222 47% 5%;    /* #0A0D12 */
     --foreground:          210 40% 96%;
     --surface:             222 47% 8%;    /* #111827 */

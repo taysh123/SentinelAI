@@ -1,8 +1,8 @@
 {
-  "name": "sentinelai-screenshots",
+  "name": "aegis-screenshots",
   "private": true,
   "version": "1.0.0",
-  "description": "Playwright screenshot capture for the SentinelAI portfolio package (uses system Chrome).",
+  "description": "Playwright screenshot capture for the Aegis portfolio package (uses system Chrome).",
   "type": "module",
   "scripts": {
     "capture": "node capture.mjs"

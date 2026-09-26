@@ -1,6 +1,6 @@
-# SentinelAI — Portfolio Walkthrough
+# Aegis — Portfolio Walkthrough
 
-> **SentinelAI** is a production-grade, AI-powered Security Operations Center (SOC) platform —
+> **Aegis** is a production-grade, AI-powered Security Operations Center (SOC) platform —
 > an event-driven detection pipeline, real-time analyst dashboard, optional AI alert analysis, and
 > incident management. Modeled after CrowdStrike, Splunk, and Microsoft Sentinel.
 >

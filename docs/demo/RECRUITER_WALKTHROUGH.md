@@ -1,9 +1,9 @@
-# SentinelAI — Recruiter Walkthrough (non-technical)
+# Aegis — Recruiter Walkthrough (non-technical)
 
 A 3–4 minute, impact-first tour for a recruiter or hiring manager. No jargon required.
 
 ## What it is (say this first)
-"SentinelAI is a security operations platform — the kind of tool a company's security team uses to
+"Aegis is a security operations platform — the kind of tool a company's security team uses to
 spot and respond to cyber-attacks. I built the whole thing end-to-end: the backend, the database,
 the real-time dashboard, the AI features, and the deployment plan."
 

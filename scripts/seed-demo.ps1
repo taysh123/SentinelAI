@@ -21,13 +21,14 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 
 function Login {
-    $body = @{ email = 'admin@sentinelai.local'; password = 'SentinelAdmin123!' } | ConvertTo-Json
+    $body = @{ email = 'admin@aegis.local'; password = 'AegisAdmin123!' } | ConvertTo-Json
     $res = Invoke-RestMethod -Uri "$ApiBase/auth/login" -Method Post -ContentType 'application/json' -Body $body
     return $res
 }
 
 Write-Host "==> Running attack simulation (generating alerts)" -ForegroundColor Cyan
-& (Join-Path $root 'scripts\Invoke-AttackSimulation.ps1') | Out-Null
+$attackApiBase = $ApiBase -replace '/api/v1$', ''
+& (Join-Path $root 'scripts\Invoke-AttackSimulation.ps1') -ApiBase $attackApiBase | Out-Null
 Start-Sleep -Seconds 6   # let the pipeline produce alerts
 
 $login = Login

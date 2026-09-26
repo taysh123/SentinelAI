@@ -38,24 +38,28 @@ RUN dotnet restore SentinelAI.slnx
 
 # Copy all source and publish
 COPY src/ .
+# Note: intentionally NOT --no-restore. The bare `dotnet restore` above doesn't produce a
+# publish-compatible asset graph for this SDK/package combination (Microsoft.AspNetCore.OpenApi
+# on .NET 10 needs restore inputs specific to the publish operation), which fails with NETSDK1064
+# under --no-restore. Publish must be allowed to do its own (fast, cache-hit) restore pass.
+# This is not a package version issue — confirmed Microsoft.AspNetCore.OpenApi 10.0.8 is valid.
 RUN dotnet publish SentinelAI.Api/SentinelAI.Api.csproj \
     -c Release \
     -o /app/publish \
-    --no-restore \
     --self-contained false
 
 # ── Runtime stage ─────────────────────────────────────────────────────────────
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 
 # Non-root user
-RUN groupadd --gid 1001 sentinelai && \
-    useradd --uid 1001 --gid 1001 --no-create-home --shell /bin/false sentinelai
+RUN groupadd --gid 1001 aegis && \
+    useradd --uid 1001 --gid 1001 --no-create-home --shell /bin/false aegis
 
 WORKDIR /app
 COPY --from=build /app/publish .
-RUN chown -R sentinelai:sentinelai /app
+RUN chown -R aegis:aegis /app
 
-USER sentinelai
+USER aegis
 EXPOSE 8080
 
 ENTRYPOINT ["dotnet", "SentinelAI.Api.dll"]

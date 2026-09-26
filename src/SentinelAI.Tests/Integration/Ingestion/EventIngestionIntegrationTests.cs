@@ -135,12 +135,25 @@ public sealed class EventIngestionIntegrationTests : IAsyncLifetime
                 .UseNpgsql(connStr);
 
             using var db = new AgentsDbContext(optBuilder.Options);
-            await db.Database.ExecuteSqlRawAsync(initSql);
+
+            // Run the whole script via a raw command, not EF's ExecuteSqlRaw: init.sql contains
+            // literal '{' / '}' (e.g. JSONB defaults like '{}') that ExecuteSqlRaw's composite
+            // format-string parser chokes on even with zero interpolation args.
+            var connection = db.Database.GetDbConnection();
+            await connection.OpenAsync();
+            await using (var command = connection.CreateCommand())
+            {
+                command.CommandText = initSql;
+                await command.ExecuteNonQueryAsync();
+            }
+
+            // init.sql seeds this same agent id with its own dev secret — upsert so the test's
+            // known secret always wins (needed for the HMAC signature below to validate).
             await db.Database.ExecuteSqlRawAsync(
                 """
                 INSERT INTO agents (id, host_id, secret_hash, status)
                 VALUES ({0}, {1}, {2}, 'healthy')
-                ON CONFLICT (id) DO NOTHING
+                ON CONFLICT (id) DO UPDATE SET secret_hash = EXCLUDED.secret_hash, status = EXCLUDED.status
                 """,
                 TestAgentId, "test-host-01", TestHmacSecret);
         }

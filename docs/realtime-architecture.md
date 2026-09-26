@@ -1,8 +1,8 @@
-# SentinelAI — Realtime Architecture
+# Aegis — Realtime Architecture
 
 ## Overview
 
-SentinelAI uses ASP.NET Core SignalR as the realtime transport layer for delivering security alerts and agent status changes to connected analyst browsers. The architecture is designed to:
+Aegis uses ASP.NET Core SignalR as the realtime transport layer for delivering security alerts and agent status changes to connected analyst browsers. The architecture is designed to:
 
 - Deliver alerts to the browser within 1 second of alert generation
 - Scale across multiple API pods via Redis backplane

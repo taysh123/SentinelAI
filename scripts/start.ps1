@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    One-click launcher for SentinelAI. Brings up the full stack with Docker Compose.
+    One-click launcher for Aegis. Brings up the full stack with Docker Compose.
 
 .DESCRIPTION
     Idempotent and safe to re-run. On first run it:
@@ -51,7 +51,7 @@ function Set-EnvLine([string[]]$lines, [string]$key, [string]$value) {
 
 Write-Host ""
 Write-Host "===================================================" -ForegroundColor Cyan
-Write-Host "   SentinelAI  -  AI-powered SOC Platform" -ForegroundColor Cyan
+Write-Host "   Aegis  -  AI-powered SOC Platform" -ForegroundColor Cyan
 Write-Host "   Starting the full stack with Docker..." -ForegroundColor DarkCyan
 Write-Host "===================================================" -ForegroundColor Cyan
 Write-Host ""
@@ -92,7 +92,7 @@ $envLines = Get-Content $envPath
 $privLine = $envLines | Where-Object { $_ -match '^\s*JWT_PRIVATE_KEY_BASE64\s*=\s*\S' }
 if (-not $privLine) {
     Write-Step "Generating RS256 JWT key pair (via openssl container)"
-    $keyDir = Join-Path $env:TEMP ("sentinelai-keys-" + [guid]::NewGuid().ToString('N'))
+    $keyDir = Join-Path $env:TEMP ("aegis-keys-" + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Force $keyDir | Out-Null
     $eap = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
@@ -142,14 +142,14 @@ if (-not $healthy) {
 
 # --- 6. Open the dashboard ---
 Write-Host ""
-Write-Host "SentinelAI is running:" -ForegroundColor Green
+Write-Host "Aegis is running:" -ForegroundColor Green
 Write-Host "  Dashboard : http://localhost:3000"
 Write-Host "  API       : http://localhost:5000  (health: /health)"
 Write-Host "  RabbitMQ  : http://localhost:15672"
 Write-Host ""
 Write-Host "Demo login (or click 'Sign in as demo analyst'):" -ForegroundColor Cyan
-Write-Host "  Email    : admin@sentinelai.local"
-Write-Host "  Password : SentinelAdmin123!"
+Write-Host "  Email    : admin@aegis.local"
+Write-Host "  Password : AegisAdmin123!"
 Write-Host ""
 $googleSet = Get-Content $envPath | Where-Object { $_ -match '^\s*GOOGLE_CLIENT_ID\s*=\s*\S' }
 if ($googleSet) {

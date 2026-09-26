@@ -10,9 +10,9 @@ import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 // Demo credentials are configurable but default to the seeded demo analyst account.
 // These are intentionally public — this is a portfolio demo, not a production deployment.
 const DEMO_EMAIL =
-  process.env.NEXT_PUBLIC_DEMO_EMAIL ?? "admin@sentinelai.local";
+  process.env.NEXT_PUBLIC_DEMO_EMAIL ?? "admin@aegis.local";
 const DEMO_PASSWORD =
-  process.env.NEXT_PUBLIC_DEMO_PASSWORD ?? "SentinelAdmin123!";
+  process.env.NEXT_PUBLIC_DEMO_PASSWORD ?? "AegisAdmin123!";
 
 // Google sign-in is optional: shown only when the deployer configures a Client ID.
 const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
@@ -76,7 +76,7 @@ export default function LoginPage() {
     <div className="space-y-6">
       <div className="flex flex-col items-center gap-2 text-center">
         <Shield className="h-10 w-10 text-cyan-DEFAULT" />
-        <h1 className="text-2xl font-bold tracking-tight">SentinelAI</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Aegis</h1>
         <p className="text-sm text-muted-foreground">Sign in to your SOC dashboard</p>
       </div>
 

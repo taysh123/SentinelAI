@@ -1,8 +1,8 @@
-# SentinelAI — Testing Strategy
+# Aegis — Testing Strategy
 
 ## Philosophy
 
-SentinelAI is a security platform. Incorrect detection logic, auth bugs, or broken ingestion pipelines have real consequences. Testing is not optional.
+Aegis is a security platform. Incorrect detection logic, auth bugs, or broken ingestion pipelines have real consequences. Testing is not optional.
 
 **Priorities** (highest to lowest):
 1. Detection engine logic (correctness of security decisions)
@@ -102,7 +102,7 @@ public async Task BruteForceDetector_ShouldNotAlert_ForDifferentSourceIps()
 
 **Infrastructure**: Use `Testcontainers` for PostgreSQL, Redis, RabbitMQ (real containers, not mocks).
 
-**Why real containers**: SentinelAI had a prior design note that mocking DB leads to false confidence. Tests must use real infrastructure.
+**Why real containers**: Aegis had a prior design note that mocking DB leads to false confidence. Tests must use real infrastructure.
 
 ### Integration test setup
 

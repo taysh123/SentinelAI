@@ -1,4 +1,4 @@
-# SentinelAI — 5-Minute Demo Script
+# Aegis — 5-Minute Demo Script
 
 **Goal:** show a working, AI-powered SOC end-to-end in five minutes.
 
@@ -8,7 +8,7 @@
 
 | # | Say this | Click path | Expected on screen |
 |---|---|---|---|
-| 1 | "SentinelAI is an AI-powered SOC platform — like a mini CrowdStrike/Sentinel. No signup; one click to try." | On the login page, click **Sign in as demo analyst** | Lands on **SOC Overview**; top-right shows a green **● Live** indicator |
+| 1 | "Aegis is an AI-powered SOC platform — like a mini CrowdStrike/Sentinel. No signup; one click to try." | On the login page, click **Sign in as demo analyst** | Lands on **SOC Overview**; top-right shows a green **● Live** indicator |
 | 2 | "The dashboard is real-time. These metrics and the feed update over SignalR as events arrive." | Point at the metric cards + **Incidents by Status** widget + **Live Alert Feed** | Active/Critical/Live-Feed/Open-Incidents counts; a populated alert feed |
 | 3 | "Alerts come from an event pipeline: agents send signed events → detection → MITRE scoring." | Sidebar → **Alerts** | List of alerts with severity badges (e.g. *Privilege escalation*, *Brute force*, *Port scan*) |
 | 4 | "Turn on optional AI analysis — free by default, no API key." | Sidebar → **Settings** → toggle **AI-Powered Analysis** on → back to **Alerts** → click an alert row | Row expands into a **5-section AI panel**: Summary, Risk Assessment, MITRE Mapping, Recommended Actions, Investigation Steps |

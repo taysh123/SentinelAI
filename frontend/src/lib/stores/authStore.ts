@@ -29,7 +29,7 @@ export const useAuthStore = create<AuthState>()(
       setHasHydrated: (v) => set({ _hasHydrated: v }),
     }),
     {
-      name: "sentinelai-auth",
+      name: "aegis-auth",
       // _hasHydrated must NOT be persisted — it must start false on every page load
       // and become true only after the persist middleware reads localStorage.
       partialize: (state) => ({

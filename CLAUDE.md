@@ -1,8 +1,13 @@
-# SentinelAI — Claude Code Guidance
+# Aegis — Claude Code Guidance
 
 ## Project Identity
 
-SentinelAI is a production-grade, AI-powered Security Operations Center (SOC) platform. It is modeled after CrowdStrike, Splunk, Microsoft Sentinel, and Datadog Security. It is NOT a CRUD application.
+Aegis is a production-grade, AI-powered Security Operations Center (SOC) platform. It is modeled after CrowdStrike, Splunk, Microsoft Sentinel, and Datadog Security. It is NOT a CRUD application.
+
+> Note: the codebase's internal namespaces, project files, and folder names still use the
+> `SentinelAI` prefix (`SentinelAI.Api`, `SentinelAI.Modules`, etc.) — this is the project's
+> former name, preserved intentionally as a technical identifier. See the rename report for
+> why these were left unchanged.
 
 ## Tech Stack
 

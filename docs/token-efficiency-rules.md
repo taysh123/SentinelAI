@@ -1,8 +1,8 @@
-# SentinelAI — Token Efficiency Rules for Claude Code
+# Aegis — Token Efficiency Rules for Claude Code
 
 ## Why This Document Exists
 
-SentinelAI is a large, multi-context codebase. Uncontrolled context window usage leads to:
+Aegis is a large, multi-context codebase. Uncontrolled context window usage leads to:
 - Slower responses
 - Stale context causing incorrect edits
 - Cross-context coupling from over-reading

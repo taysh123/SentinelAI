@@ -1,7 +1,7 @@
 -- Migration: add Google sign-in support to the users table (idempotent).
 -- init.sql already includes these columns for fresh containers. Apply this only to an
 -- existing database/volume that predates Google auth, e.g.:
---   docker exec -i sentinelai-postgres psql -U sentinel -d sentinelai < infra/postgres/migrations/20260614_users_google_auth.sql
+--   docker exec -i aegis-postgres psql -U sentinel -d sentinelai < infra/postgres/migrations/20260614_users_google_auth.sql
 
 ALTER TABLE users ALTER COLUMN password_hash DROP NOT NULL;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS auth_provider VARCHAR(20) NOT NULL DEFAULT 'local';

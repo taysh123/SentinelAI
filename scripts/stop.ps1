@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Stops the SentinelAI stack.
+    Stops the Aegis stack.
 
 .DESCRIPTION
     Tears down the running containers. By default the database/cache/queue volumes are
@@ -21,10 +21,10 @@ $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
 if ($Volumes) {
-    Write-Host "==> Stopping SentinelAI and removing volumes (all data will be lost)" -ForegroundColor Yellow
+    Write-Host "==> Stopping Aegis and removing volumes (all data will be lost)" -ForegroundColor Yellow
     docker compose --profile app down -v
 } else {
-    Write-Host "==> Stopping SentinelAI (data preserved)" -ForegroundColor Cyan
+    Write-Host "==> Stopping Aegis (data preserved)" -ForegroundColor Cyan
     docker compose --profile app down
 }
 Write-Host "    Done." -ForegroundColor Green

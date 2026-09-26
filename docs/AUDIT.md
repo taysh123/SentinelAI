@@ -1,4 +1,4 @@
-# SentinelAI — Final Productization Audit
+# Aegis — Final Productization Audit
 
 **As of:** v0.8.1 · **Branch:** `main` (clean, synced with origin) · **Tests:** 103 unit, green.
 Honest assessment — strengths and gaps both stated plainly.

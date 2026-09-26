@@ -1,4 +1,4 @@
-# SentinelAI — Technical Interviewer Walkthrough
+# Aegis — Technical Interviewer Walkthrough
 
 A deep-dive for an engineer. Optimized for "show me the design decisions and trade-offs."
 

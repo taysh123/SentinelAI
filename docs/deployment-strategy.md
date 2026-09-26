@@ -1,4 +1,4 @@
-# SentinelAI — Deployment Strategy
+# Aegis — Deployment Strategy
 
 ## Local Development
 
@@ -131,11 +131,11 @@ RUN dotnet publish SentinelAI.Api/SentinelAI.Api.csproj \
 
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
 # Non-root user for security
-RUN groupadd --gid 1001 sentinelai && \
-    useradd --uid 1001 --gid 1001 --no-create-home sentinelai
+RUN groupadd --gid 1001 aegis && \
+    useradd --uid 1001 --gid 1001 --no-create-home aegis
 WORKDIR /app
 COPY --from=build /app/publish .
-USER sentinelai
+USER aegis
 EXPOSE 8080
 ENTRYPOINT ["dotnet", "SentinelAI.Api.dll"]
 ```

@@ -1,4 +1,4 @@
-# SentinelAI — Bounded Contexts
+# Aegis — Bounded Contexts
 
 ## Design Principles
 

@@ -1,4 +1,4 @@
-# SentinelAI — Resume & Profile Package
+# Aegis — Resume & Profile Package
 
 Copy/paste-ready material. Pick the bullets that match the role; keep numbers and tech keywords.
 
@@ -7,7 +7,7 @@ Copy/paste-ready material. Pick the bullets that match the role; keep numbers an
 ## 1. Resume bullet points
 
 **Concise (3 bullets):**
-- Built **SentinelAI**, a production-grade AI-powered SOC platform (ASP.NET Core 10 modular monolith
+- Built **Aegis**, a production-grade AI-powered SOC platform (ASP.NET Core 10 modular monolith
   + Next.js 15) with an event-driven detection pipeline over **RabbitMQ**, **PostgreSQL**, and
   **Redis**, streaming alerts to a real-time dashboard via **SignalR**.
 - Implemented secure auth — **RS256 JWT** with rotating one-time refresh tokens, **Google OAuth**
@@ -39,7 +39,7 @@ Copy/paste-ready material. Pick the bullets that match the role; keep numbers an
 
 ## 2. LinkedIn project description
 
-> **SentinelAI — AI-Powered Security Operations Center (SOC) Platform**
+> **Aegis — AI-Powered Security Operations Center (SOC) Platform**
 >
 > A full-stack, production-grade security monitoring platform I built end-to-end, modeled after
 > CrowdStrike / Splunk / Microsoft Sentinel. Endpoint agents submit signed security events through a
@@ -51,7 +51,7 @@ Copy/paste-ready material. Pick the bullets that match the role; keep numbers an
 > · RS256 JWT · Google OAuth · Docker. Modular monolith (8 bounded contexts), 103 unit tests,
 > one-command startup, and a Vercel + Railway deployment plan.
 >
-> 🔗 Repo + screenshots: github.com/taysh123/SentinelAI
+> 🔗 Repo + screenshots: github.com/taysh123/aegis
 
 ---
 
@@ -69,7 +69,7 @@ Copy/paste-ready material. Pick the bullets that match the role; keep numbers an
 
 ## 4. Portfolio website description
 
-> **SentinelAI** is a production-grade, AI-powered Security Operations Center platform I designed and
+> **Aegis** is a production-grade, AI-powered Security Operations Center platform I designed and
 > built end-to-end. It collects security events from endpoint agents, detects threats through a
 > queue-based pipeline, scores them against MITRE ATT&CK, and streams alerts to analysts in real time
 > — with optional AI explanations and full incident management. Built as a modular monolith on

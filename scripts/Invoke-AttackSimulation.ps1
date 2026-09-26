@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    Sends attack simulation events to the SentinelAI ingestion endpoint.
+    Sends attack simulation events to the Aegis ingestion endpoint.
 .DESCRIPTION
     Exercises all four built-in detection rules by POSTing NDJSON event batches.
     Each request is signed with HMAC-SHA256 using the dev agent's plain-text secret.
@@ -76,7 +76,7 @@ function Send-Events {
 $now = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
 
 Write-Host ""
-Write-Host "SentinelAI Attack Simulation"
+Write-Host "Aegis Attack Simulation"
 Write-Host "Target : $IngestUrl"
 Write-Host "Agent  : $AgentId"
 Write-Host ""

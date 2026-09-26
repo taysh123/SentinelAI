@@ -1,8 +1,8 @@
-# SentinelAI — Development Workflow
+# Aegis — Development Workflow
 
 ## Philosophy
 
-SentinelAI follows an **architecture-first, incremental-implementation** workflow. Each feature or module goes through a defined lifecycle before any code is written. This prevents drift, avoids architectural debt, and ensures each bounded context remains independently understandable.
+Aegis follows an **architecture-first, incremental-implementation** workflow. Each feature or module goes through a defined lifecycle before any code is written. This prevents drift, avoids architectural debt, and ensures each bounded context remains independently understandable.
 
 ---
 

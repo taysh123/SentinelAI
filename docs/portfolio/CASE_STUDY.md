@@ -1,4 +1,4 @@
-# SentinelAI — Case Study (Full)
+# Aegis — Case Study (Full)
 
 > A production-grade, AI-powered **Security Operations Center (SOC)** platform — built end-to-end:
 > event-driven detection pipeline, real-time analyst dashboard, optional AI alert analysis, and
@@ -10,7 +10,7 @@
 
 ## 1. Project summary
 
-SentinelAI ingests security events from endpoint agents, detects threats in near-real-time, scores
+Aegis ingests security events from endpoint agents, detects threats in near-real-time, scores
 them against the MITRE ATT&CK framework, and streams alerts to analysts — who then triage them into
 incidents and (optionally) get AI-generated explanations. It is a **modular monolith** (8 bounded
 contexts) on ASP.NET Core 10 with a Next.js 15 dashboard, backed by PostgreSQL, Redis, and RabbitMQ,

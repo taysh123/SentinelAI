@@ -1,8 +1,8 @@
-# SentinelAI — System Architecture
+# Aegis — System Architecture
 
 ## Overview
 
-SentinelAI is a production-grade, AI-powered Security Operations Center (SOC) platform built as a **modular monolith** with clear bounded context boundaries, event-driven communication, and realtime streaming. The architecture is explicitly designed to support future extraction of individual contexts into independent microservices without requiring a rewrite.
+Aegis is a production-grade, AI-powered Security Operations Center (SOC) platform built as a **modular monolith** with clear bounded context boundaries, event-driven communication, and realtime streaming. The architecture is explicitly designed to support future extraction of individual contexts into independent microservices without requiring a rewrite.
 
 The system monitors security events from distributed endpoint agents, normalizes and routes events through a queue-based pipeline, evaluates them against a multi-tier detection engine, scores resulting alerts using a composite threat model, and delivers alerts to SOC analysts via realtime streaming.
 
@@ -52,7 +52,7 @@ flowchart LR
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                          SentinelAI Platform                                 │
+│                            Aegis Platform                                    │
 │                                                                               │
 │  ┌──────────────┐    ┌──────────────────────────────────────────────────┐   │
 │  │  Next.js UI  │◄──►│            ASP.NET Core API Host                  │   │
